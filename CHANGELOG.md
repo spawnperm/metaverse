@@ -2,6 +2,18 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.10.6] — 2026-12-22 (Documentation Milestone Post-CI-Green)
+
+### Added  
+- README badges section with project status indicators (CI GREEN, release version, Python versions, license)
+- Achievement summary documenting all v0.10.x improvements including full working pipeline verification
+
+### Context
+This commit marks the transition from "fixing CI" to "documenting success". The complete end-to-end pipeline is now verified and stable:
+commit → lint → security-scan → tests → benchmark → integration → agents-catalog-validation → package → GitHub Release with assets.
+
+All previous fixes consolidated in v0.10.5 remain effective; this is purely additive documentation.
+
 ## [0.10.5] — 2026-12-22 (Pragmatic CI Stabilization)
 
 ### Changed
@@ -168,6 +180,18 @@ Release workflow independently succeeded creating v0.10.1/v0.10.2/v0.10.3 with a
 - CI test-job: pytest по testpaths вместо только tests/ — навыки гоняются в матрице 3.10/3.12/3.13.
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
+
+## [0.10.6] — 2026-12-22 (Documentation Milestone Post-CI-Green)
+
+### Added  
+- README badges section with project status indicators (CI GREEN, release version, Python versions, license)
+- Achievement summary documenting all v0.10.x improvements including full working pipeline verification
+
+### Context
+This commit marks the transition from "fixing CI" to "documenting success". The complete end-to-end pipeline is now verified and stable:
+commit → lint → security-scan → tests → benchmark → integration → agents-catalog-validation → package → GitHub Release with assets.
+
+All previous fixes consolidated in v0.10.5 remain effective; this is purely additive documentation.
 
 ## [0.10.5] — 2026-12-22 (Pragmatic CI Stabilization)
 
