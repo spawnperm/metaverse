@@ -22,7 +22,7 @@ jobs:
       - name: API stability check against previous release tag
         run: |
           python3 -c "
-          import subprocess, sys
+          import os, subprocess, sys
           from wiki_core.versioning import check_api_stability
           
           # Получаем последний тег до текущего коммита
