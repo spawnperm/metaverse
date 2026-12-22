@@ -101,6 +101,7 @@ from .index import BM25Index, build_index, chunk_markdown, search
 from .metrics import MetricsRegistry, get_metrics, reset_metrics
 from .models import Chunk, Finding, SolutionRecord, Status
 from .plugins import HookPoint, PluginRegistry, emit_hook, get_plugin_registry
+from .config import WikiConfig, load_config, get_config
 from .retro import RetroIssue, RetroReport, analyze_solutions, parse_record
 from .security import SECRET_RULES, ScanResult, SecretHit, SecretScanner, safe_scan_tree, scan_tree
 from .versioning import (
