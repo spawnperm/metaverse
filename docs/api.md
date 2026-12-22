@@ -90,3 +90,23 @@ check_api_stability(old, new) -> StabilityReport
 - `scripts/sync_agent_configs.sh [--dry-run] [--agent NAME]` — синхронизация конфигов
 - `scripts/generate_catalog_viewer.py` — автономный HTML viewer
 - `scripts/install.sh` — установка пакета+skills+wiki+configs+cron+pre-commit
+
+
+## Модуль `wiki_core.plugins` (v0.10.7+)
+```python
+PluginRegistry(): register(info) / unregister(name) / get(name) / list_plugins()
+  .register_hook(hook_name, callback) / .get_hooks(hook_name)
+PluginInfo(name, version, description, enabled=True, metadata={})
+HookPoint(Enum): POST_INDEX_BUILD | PRE_SEARCH | POST_SEARCH | 
+                 PRE_SCAN | POST_SCAN | HEALTH_CHECK_EXTRA | RETRO_EXTRA
+emit_hook(point: HookPoint, **context) → None   # fires all callbacks gracefully
+get_plugin_registry() → singleton               # global registry instance
+```
+Контракт: plugins не должны крэшить хост; ошибки в callbacks проглатываются (логировать в production).
+Пример использования:
+```python
+from wiki_core.plugins import get_plugin_registry, PluginInfo, HookPoint, emit_hook
+reg = get_plugin_registry()
+reg.register(PluginInfo(name="my-indexer", version="1.0", description="Custom BM25 params"))
+reg.register_hook(HookPoint.POST_INDEX_BUILD.value, lambda **ctx: print(f"Indexed {ctx['chunks']} chunks"))
+```

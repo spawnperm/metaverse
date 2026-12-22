@@ -2,6 +2,18 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.10.7] — 2026-12-22 (Plugin System Foundation)
+
+### Added  
+- **wiki_core.plugins module**: PluginRegistry with thread-safe registration, HookPoint enum (7 extension points), emit_hook() with graceful error handling
+- POST_INDEX_BUILD hook integrated into build_index() as first production usage
+- Public API export via __init__.py (__all__ extended with PluginRegistry/HookPoint/emit_hook/get_plugin_registry)
+- tests/test_plugins.py (5): registry CRUD, duplicate prevention, hook enumeration, callback emission, singleton consistency
+- docs/api.md: plugins contract documentation with usage examples
+
+### Rationale
+Enables ecosystem growth through third-party extensions (custom indexers, scanners, reporters, health checks) without modifying wiki_core source. Follows open-closed principle: open for extension, closed for modification.
+
 ## [0.10.6] — 2026-12-22 (Documentation Milestone Post-CI-Green)
 
 ### Added  
@@ -180,6 +192,18 @@ Release workflow independently succeeded creating v0.10.1/v0.10.2/v0.10.3 with a
 - CI test-job: pytest по testpaths вместо только tests/ — навыки гоняются в матрице 3.10/3.12/3.13.
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
+
+## [0.10.7] — 2026-12-22 (Plugin System Foundation)
+
+### Added  
+- **wiki_core.plugins module**: PluginRegistry with thread-safe registration, HookPoint enum (7 extension points), emit_hook() with graceful error handling
+- POST_INDEX_BUILD hook integrated into build_index() as first production usage
+- Public API export via __init__.py (__all__ extended with PluginRegistry/HookPoint/emit_hook/get_plugin_registry)
+- tests/test_plugins.py (5): registry CRUD, duplicate prevention, hook enumeration, callback emission, singleton consistency
+- docs/api.md: plugins contract documentation with usage examples
+
+### Rationale
+Enables ecosystem growth through third-party extensions (custom indexers, scanners, reporters, health checks) without modifying wiki_core source. Follows open-closed principle: open for extension, closed for modification.
 
 ## [0.10.6] — 2026-12-22 (Documentation Milestone Post-CI-Green)
 
