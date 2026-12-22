@@ -12,6 +12,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history needed for git describe tag resolution
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -31,7 +33,7 @@ jobs:
               sys.exit(0)
           
           old_tag = result.stdout.strip().lstrip('v')
-          new_version = '${GITHUB_REF_NAME}'.lstrip('v') if 'GITHUB_REF_NAME' in __import__('os').environ else None
+          new_version = os.environ.get('GITHUB_REF_NAME', '').lstrip('v') or None
           
           if not new_version:
               # Fallback: читаем из pyproject.toml
