@@ -1,0 +1,81 @@
+# Metaverse — общая экосистема агентов Unsloth Studio
+
+Навыки, инструменты, база знаний (LLM-Wiki) и документация для агентных систем.
+Общая для всех проектов студии; живёт вне проектных песочниц.
+
+## Состав репозитория
+
+```
+metaverse/
+├── skills/          # Agent Skills для Unsloth (SKILL.md + логика)
+│   ├── office-presentations-pptx/   # презентации PowerPoint
+│   ├── office-documents-docx-xlsx/  # документы Word/Excel
+│   ├── mermaid-diagrams-charts/     # блок-схемы, Ганта, mindmap (Kroki)
+│   ├── external-agents-cli/         # запуск dsh/pi/opencode/hermes
+│   └── knowledge-base/              # работа с LLM-Wiki (читать до/писать после)
+├── wiki/            # эволюционная база знаний (LLM-Wiki)
+│   ├── INDEX.md               # протокол ведения + RAG-протокол
+│   ├── playbook/              # способы поиска, выбор栈, каталог MCP
+│   ├── practices/             # агенты/скилы, DDD/docs-first/11 контуров, RAG
+│   ├── solutions/             # журнал решений (ADR-формат)
+│   ├── sources/               # реестр доверенных источников
+│   ├── build_index.py         # BM25-индексатор wiki
+│   ├── import_sessions.py     # автоимпорт находок из сессий агентов
+│   └── retro.py               # еженедельная ретроспектива качества записей
+├── tools/           # скрипты wiki (копии для быстрого доступа)
+├── configs/         # конфиги агентов (БЕЗ секретов; ключи через env)
+│   ├── opencode.json          # OpenCode → RouterAI
+│   ├── pi-models.json         # Pi coding agent → RouterAI
+│   ├── pi-mcp.json            # Pi + MCP markitdown
+│   ├── dsh-cordis-patch.yml   # DeepSeek Harness → RouterAI + MCP
+│   └── hermes-config.yaml     # Hermes Agent → RouterAI
+├── docs/            # подробная документация
+└── scripts/         # утилиты установки/миграции
+```
+
+## Быстрый старт
+
+### 1. Ключ API (RouterAI или любой OpenAI-compatible)
+```bash
+mkdir -p ~/.config/api-keys
+echo 'export ROUTERAI_API_KEY="your-key-here"' > ~/.config/api-keys/routerai.env
+chmod 600 ~/.config/api-keys/routerai.env
+echo 'source "$HOME/.config/api-keys/routerai.env"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### 2. Установка навыков
+Скопируйте содержимое `skills/*` в директорию навыков вашего агента
+(например `~/.agents/skills/` для Unsloth Studio).
+
+### 3. Конфигурация агентов
+Скопируйте нужные конфиги из `configs/` в соответствующие места:
+- OpenCode: `~/.config/opencode/opencode.json`
+- Pi: `~/.pi/agent/models.json` и `~/.pi/agent/mcp.json`
+- dsh: `~/.dsh/profiles/<profile>/cordis.patch.yml`
+- Hermes: `~/.hermes/config.yaml` + `.env` с ключом
+
+### 4. База знаний
+```bash
+cp -r wiki/ ~/UnslothWiki/
+cd ~/UnslothWiki && python3 build_index.py   # построить BM25-индекс
+```
+
+### 5. Автоматизация (cron)
+```bash
+crontab -e
+# добавьте:
+0 8 * * * python3 ~/UnslothWiki/import_sessions.py --agent all >> ~/UnslothWiki/.index/import.log 2>&1
+0 9 * * 1 python3 ~/UnslothWiki/retro.py >> ~/UnslothWiki/.index/retro.log 2>&1
+```
+
+## Принципы
+
+- **Documents-first**: спецификация прежде кода; ADR для значимых решений.
+- **Эволюционная БЗ**: записи со статусами проверено/гипотеза/опровергнуто; не удалять, а помечать.
+- **Без секретов в репо**: все ключи только через переменные окружения.
+- **Проверенная среда**: каждый навык содержит грабли конкретного окружения (пути, PEP 668, блокировки).
+
+## Связанные проекты
+- [Unsloth Studio](https://github.com/unslothai/unsloth) — локальная студия fine-tuning
+- [RouterAI](https://routerai.ru) — OpenAI-compatible роутер (600+ моделей)

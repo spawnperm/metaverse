@@ -1,0 +1,19 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "routerai": {
+      "name": "RouterAI",
+      "baseUrl": "https://routerai.ru/api/v1",
+      "api": "openai-completions",
+      "apiKey": "$ROUTERAI_API_KEY",
+      "compat": { "supportsDeveloperRole": false },
+      "models": [
+        { "id": "deepseek/deepseek-v4-flash", "name": "DeepSeek V4 Flash" },
+        { "id": "deepseek/deepseek-v3.2-exp", "name": "DeepSeek V3.2 Exp" },
+        { "id": "qwen/qwen3-coder-30b-a3b-instruct", "name": "Qwen3 Coder 30B" },
+        { "id": "google/gemini-3.1-pro-preview", "name": "Gemini 3.1 Pro Preview" },
+        { "id": "moonshotai/kimi-k3", "name": "Kimi K3" }
+      ]
+    }
+  }
+}

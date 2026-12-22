@@ -1,0 +1,1 @@
+# Agent prompts examples\ndsh headless / pi -p / opencode run / hermes -z\n

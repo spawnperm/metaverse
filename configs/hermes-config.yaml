@@ -1,0 +1,12 @@
+model: deepseek/deepseek-v4-flash
+provider: routerai
+
+providers:
+  routerai:
+    type: openai
+    base_url: https://routerai.ru/api/v1
+    api_key_env: ROUTERAI_API_KEY
+
+personality: none
+reasoning: on
+max_turns: 90
