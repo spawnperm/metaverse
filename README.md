@@ -53,7 +53,10 @@ src/wiki_core/               # Python-пакет (pip install -e .)
 
 **Контракт API**: [docs/api.md](docs/api.md) · **ADR**: [docs/adr/](docs/adr/) · **Changelog**: [CHANGELOG.md](CHANGELOG.md)
 
-### Быстрый старт (v0.2.0)
+#### Визуальная схема архитектуры
+Полная Mermaid-диаграмма модулей и контрактов: [docs/architecture-diagram.md](docs/architecture-diagram.md)
+
+## Быстрый старт (v0.2.0)
 ```bash
 pip install -e ".[dev]"          # установка пакета + dev-зависимости
 make test                        # 29 тестов, покрытие ядра

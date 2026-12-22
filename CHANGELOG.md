@@ -14,6 +14,22 @@
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
 
+## [0.5.0] — 2026-12-22
+
+### Добавлено
+- **Безопасность**: `safe_scan_tree()` с защитой от ReDoS (signal.alarm таймауты) и строгим allowlist (только явные маркеры example/test/демо/sample/noqa); экспорт из security API.
+- **Производительность**: `benchmarks/bench_scanner.py` — сравнение scan_tree vs safe_scan_tree; trade-off документирован (safe медленнее на ~13x из-за signal overhead, но safer).
+- **Документация**: `docs/architecture-diagram.md` — полная Mermaid-схема модулей, контрактов и эволюции версий; ссылка в README.
+- **Тестирование**: `tests/test_safe_scan.py` (5 тестов): allowlist logic, real secret detection outside context, noqa directive, timeout completion.
+
+### Изменено
+- Security exports расширены: safe_scan_tree, RegexTimeoutError доступны из публичного API.
+- Benchmark добавлен как reference для future optimization decisions.
+
+### Trade-offs зафиксированы
+- safe_scanTree: +ReDoS protection, -performance (24ms → 314ms на 128 файлах). Использовать для untrusted inputs; обычный scan_tree для trusted repo.
+- Allowlist строже чем v0.4: только ЯВНЫЕ маркеры примеров, не все комментарии (меньше ложных пропусков реальных секретов).
+
 ## [0.4.0-prep] — 2026-12-22
 
 ### Добавлено

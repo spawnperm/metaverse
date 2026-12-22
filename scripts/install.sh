@@ -49,6 +49,15 @@ if command -v crontab >/dev/null 2>&1; then
     echo "[ok] cron updated"
 fi
 
+
+# 7. Shell completions (bash/zsh)
+COMPL_DIR="${HOME}/.local/share/wiki-core/completions"
+mkdir -p "$COMPL_DIR"
+cp "$ROOT"/completions/wiki.* "$COMPL_DIR/" 2>/dev/null || true
+echo "[ok] completions -> $COMPL_DIR"
+echo "  Bash: source $COMPL_DIR/wiki.bash (добавь в ~/.bashrc)"
+echo "  Zsh: fpath+=($COMPL_DIR); compinit (добавь в ~/.zshrc)"
+
 echo ""
 echo "=== Done ==="
 echo "Next: set API key (see README), then: make test && make security"
