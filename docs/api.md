@@ -92,16 +92,6 @@ check_api_stability(old, new) -> StabilityReport
 - `scripts/install.sh` — установка пакета+skills+wiki+configs+cron+pre-commit
 
 
-## Модуль `wiki_core.plugins` (v0.12.4+, упрощён по YAGNI)
-```python
-PluginRegistry(): register(info) / unregister(name) / get(name) / list_plugins()
-PluginInfo(name, version="0.1.0", description="", enabled=True, metadata={})
-emit_hook(point: str, **context) → None    # currently no-op; post_index_build emitted by builder when integrated
-get_plugin_registry() → singleton          # global registry instance  
-register_plugin(info)                      # convenience wrapper
-```
-**История упрощения**: первоначальная версия содержала HookPoint enum с 7 вариантами и broadcast infrastructure (~200 строк в двух файлах). Аудит показал что ни один hook не вызывался внутри пакета — premature abstraction удалён аналогично observability модулю. Публичный контракт сохранён через minimal PluginRegistry + no-op emit_hook stubs.
-
 
 ## Две системы конфигурации + bridge (v0.12+)
 
@@ -126,15 +116,6 @@ cfg = ConfigSchema.unified()   # scanner.timeout_sec из WikiConfig, bm25 defau
 - **Кросс-системная согласованность** → `ConfigSchema.unified()`
 
 
-## Модуль `wiki_core.observability` (v0.12+, упрощён в v0.12.3 по YAGNI)
-```python
-trace_operation(name, **metadata) → context manager   # инкрементирует metrics counter (<name>_calls)
-get_current_trace() → None                            # no-op stub (nesting удалён: нулевое потребление)
-emit_signal(*args, **kwargs) → None                   # no-op stub (signals не использовались)
-HealthSignal / SignalType                             # deprecated placeholders для совместимости
-register_listener(callback) → None                    # no-op stub
-```
-**История упрощения**: первоначальная версия содержала TraceContext с contextvars nesting (77 строк) и HealthSignal broadcast system (38 строк), но аудит показал нулевых внешних consumers — premature abstraction удалён. trace_operation теперь тонкая обёртка над существующим MetricsRegistry. Публичный контракт сохранён через no-op stubs чтобы не ломать потенциальных потребителей.
 
 ## Модуль `wiki_core.schemas` (v0.12+ Pydantic contracts)
 ```python

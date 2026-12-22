@@ -207,8 +207,6 @@ src/wiki_core/
 ├── index/           # BM25 search + incremental indexing (mtime manifest)
 ├── ingest/          # Agent session import → DRAFT findings extraction
 ├── metrics/         # Thread-safe counters/durations registry (search_calls etc.)
-├── observability/   # thin metrics wrapper (simplified per YAGNI audit v0.12.3)
-├── plugins/         # Plugin registry + HookPoint enum (7 extension points)
 ├── retro/           # Solution record analysis: hypotheses/stale detection
 ├── schemas/         # Pydantic v2 API contracts + ConfigSchema.unified() bridge
 ├── security/        # Secret scanner (16 rules) + safe_scan ReDoS protection
@@ -218,11 +216,11 @@ src/wiki_core/
 └── logging_setup.py # Configurable logging (WIKI_LOG_LEVEL, JSON mode)
 ```
 
-### Observability quick start
+### Metrics monitoring
 ```python
-from wiki_core.observability import trace_operation, emit_signal, HealthSignal, SignalType
+from wiki_core.metrics import get_metrics
 
-with trace_operation("my_task", user_id="u123"):  # auto-sanitized metadata
-    emit_signal(HealthSignal(type=SignalType.SEARCH_EXECUTED, timestamp=time.time(), payload={}))
-# Set WIKI_OBSERVABILITY=0 to disable tracing overhead (~30% faster hot paths)
+get_metrics().increment("search_calls")  # thread-safe counter
+snapshot = get_metrics().snapshot().to_dict()  # JSON-serializable stats
 ```
+Observability/plugins modules removed per YAGNI audit (zero consumers); metrics registry is the sole monitoring mechanism.

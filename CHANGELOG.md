@@ -1,4 +1,15 @@
 ## [0.12.2] — 2026-12-22 (Lint Gate Resolution + Integration Testing)
+### Removed (second YAGNI sweep v0.12.5)
+- **observability module completely deleted**: after first simplification left only no-op stubs with zero external consumers beyond own tests, removed entirely including trace_operation wrapper around metrics. Metrics registry alone serves all monitoring needs.
+- **plugins module completely deleted**: same pattern — HookPoint enum and PluginRegistry had no production callers; emit_hook was never invoked by builder.py despite documentation claims. Extension points can be reintroduced when actual plugin implementations exist.
+- Test files removed correspondingly (test_observability.py, test_plugins.py, test_integration_observability.py)
+- README quickstart example updated to show metrics-only approach
+- docs/api.md sections for both modules removed; integration guidance consolidated under metrics registry
+- README architecture tree synchronized (docs-code-sync contract test verified cleanup completeness)
+
+Statement count: 1380 → 1325 (-55 more statements; cumulative -129 from v0.12.2 peak of 1454 = **-8.9% total codebase reduction**)
+Coverage maintained at 91% despite fewer modules because removed code was untested infrastructure stubs rather than functional logic.
+
 ### Fixed (version drift + release automation)
 - Synchronized __init__.__version__ and pyproject.toml version from stale 0.11.1 to 0.12.4 matching CHANGELOG history; test_version_consistency contract was at risk of failure due to this drift
 - Release workflow now runs API stability check via wiki_core.versioning.check_api_stability() before package build: compares current tag against previous release tag, reports potential breaking changes as non-blocking CI warning with room for future strict gate escalation

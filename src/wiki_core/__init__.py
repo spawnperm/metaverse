@@ -16,7 +16,7 @@ CLI entry points: wiki-index, wiki-search, wiki-import, wiki-retro,
 wiki-health, wiki-agents.
 """
 
-__version__ = "0.12.4"
+__version__ = "0.12.5"
 
 # Публичный API — всё остальное считается внутренним
 __all__ = [
@@ -36,8 +36,6 @@ __all__ = [
     "IndexError_",
     # Metrics
     "MetricsRegistry",
-    "PluginInfo",
-    "PluginRegistry",
     "RecordParseError",
     "RetroIssue",
     # Retro
@@ -61,12 +59,10 @@ __all__ = [
     "check_api_stability",
     "check_repo_availability",
     "chunk_markdown",
-    "emit_hook",
     "find_relevant_solutions",
     "get_agent",
     "get_config",
     "get_metrics",
-    "get_plugin_registry",
     "get_version",
     "is_compatible",
     "load_config",
@@ -103,7 +99,6 @@ from .health import Check, HealthReport, check_all
 from .index import BM25Index, build_index, chunk_markdown, search
 from .metrics import MetricsRegistry, get_metrics, reset_metrics
 from .models import Chunk, Finding, SolutionRecord, Status
-from .plugins import PluginInfo, PluginRegistry, emit_hook, get_plugin_registry
 from .retro import RetroIssue, RetroReport, analyze_solutions, parse_record
 from .security import SECRET_RULES, ScanResult, SecretHit, SecretScanner, safe_scan_tree, scan_tree
 from .versioning import (
