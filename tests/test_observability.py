@@ -1,0 +1,40 @@
+"""Тесты модуля observability."""
+from wiki_core.observability import TraceContext, trace_operation, get_current_trace, emit_signal, HealthSignal, SignalType
+
+
+def test_trace_context_creation():
+    ctx = TraceContext(operation="test")
+    assert ctx.operation == "test"
+    assert ctx.elapsed_ms >= 0
+
+
+def test_nested_traces():
+    with trace_operation("parent") as parent:
+        with trace_operation("child") as child:
+            assert child.operation == "child"
+            assert len(parent.children) == 1
+            assert parent.children[0] is child
+
+
+def test_get_current_trace_none_outside_scope():
+    assert get_current_trace() is None
+
+
+def test_signal_emission_does_not_crash():
+    sig = HealthSignal(type=SignalType.SEARCH_EXECUTED, timestamp=0.0, payload={"query": "test"})
+    emit_signal(sig)  # No listeners → should not raise
+
+
+def test_multiple_listeners_order():
+    from wiki_core.observability.signals import register_listener, _listeners
+    calls = []
+    def l1(s): calls.append(("l1", s.type))
+    def l2(s): calls.append(("l2", s.type))
+    
+    old = _listeners.copy()
+    try:
+        register_listener(l1); register_listener(l2)
+        emit_signal(HealthSignal(type=SignalType.INDEX_BUILT, timestamp=0.0, payload={}))
+        assert calls == [("l1", SignalType.INDEX_BUILT), ("l2", SignalType.INDEX_BUILT)]
+    finally:
+        _listeners.clear(); _listeners.extend(old)
