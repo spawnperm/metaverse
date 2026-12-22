@@ -18,6 +18,9 @@ def main() -> int:
     parser.add_argument("--index-path", type=Path, default=None)
     parser.add_argument("--max-workers", type=int, default=4, help="1..16")
     parser.add_argument("--mode", choices=[m.value for m in IndexMode], default="full")
+    parser.add_argument(
+        "--json", action="store_true", help="Машинно-читаемый JSON-вывод для скриптов/CI"
+    )
     args = parser.parse_args()
     # Валидация контракта через pydantic-схему (итерация API-contracts v0.12)
     try:
@@ -26,7 +29,18 @@ def main() -> int:
         print(f"CONTRACT ERROR: {e}")
         return 2
     index = build_index(Path(req.root), args.index_path)
-    print(f"OK: {len(index.chunks)} chunks indexed")
+    if args.json:
+        import json as _json
+
+        payload = {
+            "status": "ok",
+            "chunks": len(index.chunks),
+            "index_path": str(args.index_path or "default"),
+            "mode": req.mode,
+        }
+        print(_json.dumps(payload, ensure_ascii=False))
+    else:
+        print(f"OK: {len(index.chunks)} chunks indexed")
     return 0
 
 

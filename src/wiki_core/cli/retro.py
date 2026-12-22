@@ -29,11 +29,24 @@ def main() -> int:
         "--save-report", type=Path, default=None, help="сохранить текстовый отчёт в файл"
     )
     parser.add_argument("--quiet", action="store_true", help="только exit code (для CI)")
+    parser.add_argument("--json", action="store_true", help="машинно-читаемый JSON-отчёт")
     args = parser.parse_args()
 
     report = analyze_solutions(Path(args.solutions_dir))
 
-    if not args.quiet:
+    if args.json:
+        import json as _json
+
+        payload = {
+            "total": report.total,
+            "ok": report.ok,
+            "issues": [
+                {"kind": i.kind, "record_number": i.record.number, "detail": i.detail}
+                for i in report.issues
+            ],
+        }
+        print(_json.dumps(payload, ensure_ascii=False))
+    elif not args.quiet:
         status_color = "32" if report.ok else "31"
         print(_c(status_color, f"Записей: {report.total} | Проблем: {len(report.issues)}"))
         for issue in report.issues:

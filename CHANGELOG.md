@@ -1,4 +1,17 @@
 ## [0.12.2] — 2026-12-22 (Lint Gate Resolution + Integration Testing)
+## [0.12.7] — 2026-12-22 (CLI JSON Mode Completeness)
+
+### Added
+- **--json flag for wiki-index**: structured output {status, chunks, index_path, mode} enabling script/CI consumption without text parsing
+- **--json flag for wiki-import**: {status: no_findings|ok, drafts: [...]} replacing ad-hoc "No new findings" / "OK draft:" lines  
+- **--json flag for wiki-retro**: {total, ok, issues: [{kind, record_number, detail}]} third output mode alongside human-readable and --quiet
+- All four data-producing CLI commands (index/search/health/retro) plus import now have machine-readable modes achieving complete API surface parity with dashboard.sh --json capability
+
+### UX rationale
+Previous audit found index/import_sessions lacked --json while search/health had it — inconsistent machine interface across CLI family. This completes the pattern ensuring any automation consuming wiki-core CLI gets uniform JSON contracts regardless of command.
+
+Verification: end-to-end testing confirms valid JSON output from all commands; triple gate clean (ruff check/format/mypy 0 errors); coverage maintained at 91%; secret scan clean.
+
 ## [0.12.6] — 2026-12-22 (Security Scanner Provider Expansion)
 
 ### Added

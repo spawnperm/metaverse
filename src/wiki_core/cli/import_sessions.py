@@ -49,15 +49,30 @@ def main() -> int:
     parser.add_argument("--agent", default="all", choices=[*AGENT_SESSION_DIRS, "all"])
     parser.add_argument("--drafts-dir", type=Path, default=None)
     parser.add_argument("--max-files", type=int, default=20)
+    parser.add_argument("--json", action="store_true", help="Машинно-читаемый JSON-вывод")
     args = parser.parse_args()
     drafts_dir = args.drafts_dir or (Path.home() / "UnslothWiki" / "solutions")
     findings = scan_sessions(agent=args.agent, max_files=args.max_files)
     if not findings:
-        print("No new findings")
+        if args.json:
+            import json as _json
+
+            print(_json.dumps({"status": "no_findings", "drafts": []}))
+        else:
+            print("No new findings")
         return 0
     created = write_drafts(findings, drafts_dir)
-    for p in created:
-        print(f"OK draft: {p.name}")
+    if args.json:
+        import json as _json
+
+        print(
+            _json.dumps(
+                {"status": "ok", "findings": len(findings), "drafts": [str(p) for p in created]}
+            )
+        )
+    else:
+        for p in created:
+            print(f"OK draft: {p.name}")
     return 0
 
 
