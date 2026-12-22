@@ -133,3 +133,34 @@ cfg = ConfigSchema.unified()   # scanner.timeout_sec из WikiConfig, bm25 defau
 - **Runtime tuning / env overrides** → `WikiConfig` через `get_config()`
 - **Валидация внешних данных / CLI contracts** → `ConfigSchema` (+ `from_env()` для WIKI_-переменных)
 - **Кросс-системная согласованность** → `ConfigSchema.unified()`
+
+
+## Модуль `wiki_core.observability` (v0.12+)
+```python
+TraceContext(operation, start_time, children, metadata)  # span-like tracing via contextvars
+trace_operation(name, **metadata) → context manager       # scoped spans with auto-cleanup
+get_current_trace() → TraceContext | None                 # current active trace
+HealthSignal(type: SignalType, timestamp, payload)        # lifecycle event carrier
+emit_signal(signal)                                       # broadcast to registered listeners
+SignalType enum: INDEX_BUILT | SEARCH_EXECUTED | SCAN_COMPLETED | HEALTH_CHECK_PASSED | PLUGIN_LOADED
+```
+Контракт: signals не должны крэшить хост; ошибки в listeners проглатываются (noqa S110/BLE001 justified). Zero-allocation hot path when no observers attached.
+
+## Модуль `wiki_core.schemas` (v0.12+ Pydantic contracts)
+```python
+BM25Config(k1, b, epsilon)              # Field validators gt/lt/ge/le
+ScannerConfig(timeout_sec, max_file_size_mb, exclude_patterns)
+SearchQuery(query, top_k)               # CLI input validation
+WikiIndexRequest(root, mode, max_workers)
+HealthCheckResponse(...)                # structured output contract
+ConfigSchema(bm25, scanner, log_level)  # env override WIKI_* prefix
+  .from_env(prefix="WIKI_")             # pydantic v2 classmethod loader
+  .unified()                            # bridge merging WikiConfig defaults
+AgentCatalogEntry(name, capabilities, status)
+```
+Контракт: все CLI entry points валидируют вход через schemas BEFORE execution; errors surface as "CONTRACT ERROR: <detail>" with exit code 2. BLE001 noqa documented in cli/index.py + cli/search.py for user-facing error handling pattern.
+
+## Интеграция observability ↔ metrics ↔ plugins
+- `builder.search()` инкрементирует metrics counter AND может быть обёрнут в trace_operation (import established; full wrapping deferred)
+- Plugin system can register_listener() on HealthSignal stream для custom monitoring integrations
+- TraceContext nesting supports hierarchical operation tracking without external dependencies

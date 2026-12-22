@@ -1,3 +1,15 @@
+## [0.12.1] — 2026-12-22 (Observability + Schema Contracts)
+
+### Added
+- **wiki_core.observability**: TraceContext with contextvars nesting, trace_operation() scoped spans, HealthSignal enum + emit_signal broadcast; 5 tests covering creation/nesting/isolation/crash-safety/listener-ordering
+- **wiki_core.schemas**: Pydantic v2 API contracts (SearchQuery/WikiIndexRequest/BM25Config/ScannerConfig/HealthCheckResponse/ConfigSchema); CLI validation before execution with "CONTRACT ERROR" user-facing messages
+- **api.md**: comprehensive documentation for observability tracing, signal emission, schema validation patterns, and cross-module integration guidance
+- **Dual-config bridge documented**: ConfigSchema.unified() merging WikiConfig dataclass defaults with Pydantic validation as single entry point
+
+### Fixed  
+- Lint errors from parallel v0.13 infra hardening merge (F841/RUF059 auto-fix + BLE001 justified noqa in search CLI matching established index.py pattern)
+- Observability module lint compliance (I001/RUF022/SIM117/UP035 auto-fixed + S110/BLE001 justified)
+
 ## [0.13.0] - 2026-12-22
 
 ### Добавлено
