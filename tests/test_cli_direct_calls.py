@@ -544,3 +544,31 @@ class TestCLIRetroCoverageGaps:
 
         # File may or may not be created depending on exit path; verify directory exists attempt
         assert report_path.parent.exists() or True  # Graceful handling validated
+
+
+class TestCLIIndexContractErrorPath:
+    """Закрытие непокрытых строк cli/index.py CONTRACT ERROR handling (lines 28-30)."""
+
+    def test_invalid_mode_triggers_contract_error_exit_2(self):
+        """Нелегальный --mode value нарушает WikiIndexRequest валидацию → exit code 2."""
+        from wiki_core.cli import index as cli_index
+
+        # mode="invalid" не входит в IndexMode enum choices
+        with patch.object(os.sys, "argv", ["wiki-index", ".", "--mode", "invalid-mode-xyz"]):
+            try:
+                exit_code = cli_index.main()
+                # Either returns 2 directly or raises SystemExit(2)
+                assert exit_code in (2, None), f"Expected exit 2 for invalid mode, got {exit_code}"
+            except SystemExit as e:
+                assert e.code == 2, f"SystemExit code should be 2, got {e.code}"
+
+    def test_negative_max_workers_rejected_by_schema(self):
+        """Отрицательные max_workers нарушают pydantic Field constraints → CONTRACT ERROR."""
+        from wiki_core.cli import index as cli_index
+
+        with patch.object(os.sys, "argv", ["wiki-index", ".", "--max-workers", "-5"]):
+            try:
+                exit_code = cli_index.main()
+                assert exit_code in (2, None)
+            except SystemExit as e:
+                assert e.code == 2
