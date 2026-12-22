@@ -5,6 +5,14 @@ repos:
       - id: ruff
         args: [--fix]
       - id: ruff-format
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.14.1
+    hooks:
+      - id: mypy
+        additional_dependencies: [pydantic>=2.0]
+        args: [--ignore-missing-imports, --no-error-summary]
+        files: ^src/wiki_core/
+
   - repo: local
     hooks:
       - id: secret-scan

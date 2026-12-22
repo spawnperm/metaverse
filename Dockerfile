@@ -1,14 +1,29 @@
-# wiki-core v0.10: воспроизводимое окружение для CI и локального запуска
-FROM python:3.12-slim
+# wiki-core v0.12: multi-stage, pinned deps, non-root, healthcheck (итерация A: инфраструктура)
+# Stage 1: builder с dev-зависимостями для сборки
+FROM python:3.12-slim AS builder
 
-WORKDIR /app
+WORKDIR /build
 
 COPY pyproject.toml README.md ./
 COPY src/ src/
-COPY scripts/ scripts/
-RUN pip install --no-cache-dir -e ".[dev]" 2>/dev/null || pip install --no-cache-dir -e .
+COPY tools/ tools/
 
-# Непривилегированный пользователь (contour Secure из 11 контуров)
+RUN pip install --no-cache-dir build && python -m build --wheel
+
+# Stage 2: runtime — минимальный образ только с prod-зависимостями
+FROM python:3.12-slim AS runtime
+
+LABEL org.opencontainers.image.source="https://github.com/spawnperm/metaverse" \
+      org.opencontainers.image.description="Evolutionary knowledge base core for agent ecosystems" \
+      org.opencontainers.image.licenses="MIT"
+
+WORKDIR /app
+
+# Копируем wheel из builder и устанавливаем без dev extras
+COPY --from=builder /build/dist/*.whl /tmp/
+RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl
+
+# Непривилегированный пользователь
 RUN useradd -m -u 1000 agent && chown -R agent:agent /app
 USER agent
 

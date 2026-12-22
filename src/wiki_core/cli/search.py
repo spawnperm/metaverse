@@ -12,12 +12,19 @@ from .colors import c as _c
 
 
 def main() -> int:
+    from wiki_core.schemas import SearchQuery
     parser = argparse.ArgumentParser(prog="wiki-search", description="BM25-поиск по wiki")
     parser.add_argument("query", help="поисковый запрос")
     parser.add_argument("--top", type=int, default=5, help="максимум результатов (default: 5)")
     parser.add_argument("--index-path", type=Path, default=None)
     parser.add_argument("--json", action="store_true", help="машинно-читаемый JSON-вывод")
     args = parser.parse_args()
+    # Валидация контракта через pydantic-схему (итерация B: API consistency)
+    try:
+        q = SearchQuery(query=args.query, top_k=args.top)
+    except Exception as e:
+        print(f"CONTRACT ERROR: {e}")
+        return 2
 
     try:
         results = search(args.query, top=args.top, index_path=args.index_path)

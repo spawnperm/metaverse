@@ -22,7 +22,7 @@ class WikiIndexRequest(BaseModel):
     follow_symlinks: bool = Field(default=False)
 
     @validator("root")
-    def root_must_exist(cls, v):
+    def root_must_exist(cls, v: str) -> str:
         import os
 
         if not os.path.isdir(v):

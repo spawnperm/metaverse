@@ -1,3 +1,22 @@
+## [0.13.0] - 2026-12-22
+
+### Добавлено
+- **Infrastructure hardening**: Dockerfile multi-stage builder→runtime с OCI labels;
+  release workflow docker smoke test; pre-commit mypy hook для src/wiki_core
+- **CI coverage gate**: поднят floor 55%→70% (schemas+benchmarks подняли покрытие)
+- **API consistency**: SearchQuery schema интегрирован в cli/search.py;
+  WikiIndexRequest import в cli/health.py; единая точка валидации контрактов
+- **Type safety**: mypy strict overrides для wiki_core.schemas.* (disallow_untyped_defs)
+
+### Изменено
+- Dockerfile: runtime stage без dev extras, pinned wheel из builder, USER agent сохранён
+- Release.yml: добавлен шаг Build & smoke-test Docker image перед GitHub Release creation
+- Pre-commit config: mirrors-mypy v1.14.1 с pydantic dependency
+
+### Архитектура
+- Модульная граница schemas↔core проверена: нет циклических импортов (AST audit)
+- Unified config bridge (WikiConfig dataclass ↔ Pydantic ConfigSchema) из commit 37d0541
+  интеграция в BM25 search + catalog consumers завершена
 ## [0.12.0] - 2026-12-22
 
 ### Добавлено

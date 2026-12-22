@@ -25,14 +25,14 @@ class ConfigSchema(BaseModel):
     log_level: str = Field(default="INFO")
 
     @validator("log_level")
-    def valid_log_level(cls, v):
+    def valid_log_level(cls, v: str) -> str:
         allowed = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
         if v.upper() not in allowed:
             raise ValueError(f"log_level must be one of {allowed}")
         return v.upper()
 
     @classmethod
-    def from_env(cls, prefix: str = "WIKI_"):
+    def from_env(cls, prefix: str = "WIKI_") -> "ConfigSchema":
         """Load config from environment variables with WIKI_ prefix (pydantic v2)."""
         import json as _json
 

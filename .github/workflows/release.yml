@@ -25,6 +25,10 @@ jobs:
         run: |
           pip install -e ".[dev]"
           pytest tests/ -q --no-header -m 'not slow'
+      - name: Build & smoke-test Docker image
+        run: |
+          docker build -t wiki-core:${{ github.ref_name }} .
+          docker run --rm wiki-core:${{ github.ref_name }} python3 -c "from wiki_core import __version__; print('Image OK:', __version__)"
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
