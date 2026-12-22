@@ -58,6 +58,26 @@ echo "[ok] completions -> $COMPL_DIR"
 echo "  Bash: source $COMPL_DIR/wiki.bash (добавь в ~/.bashrc)"
 echo "  Zsh: fpath+=($COMPL_DIR); compinit (добавь в ~/.zshrc)"
 
+
+# 8. Pre-commit hook (secret-scan + fast-tests перед каждым коммитом)
+HOOK_DIR="$(git rev-parse --git-dir 2>/dev/null)/hooks"
+if [ -d "$HOOK_DIR" ]; then
+    cat > "$HOOK_DIR/pre-commit" << 'HOOKEOF'
+#!/usr/bin/env bash
+# wiki-core pre-commit: secret scan + quick tests
+set -e
+echo "[pre-commit] scanning for secrets..."
+python3 -c "from pathlib import Path; from wiki_core.security import safe_scan_tree; r=safe_scan_tree(Path('.'), timeout=2); print(r.report()); exit(1 if r.critical_count else 0)" || { echo "FAIL: secrets found"; exit 1; }
+echo "[pre-commit] running fast tests..."
+python3 -m pytest tests/ -x -q --timeout=30 --no-header || { echo "FAIL: tests failed"; exit 1; }
+echo "[pre-commit] OK"
+HOOKEOF
+    chmod +x "$HOOK_DIR/pre-commit"
+    echo "[ok] pre-commit hook installed"
+else
+    echo "[warn] not in git repo, skipping pre-commit hook"
+fi
+
 echo ""
 echo "=== Done ==="
 echo "Next: set API key (see README), then: make test && make security"

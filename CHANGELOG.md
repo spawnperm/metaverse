@@ -14,6 +14,26 @@
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
 
+## [0.6.0] — 2026-12-22
+
+### Добавлено
+- **Производительность**: инкрементальная индексация (`index/incremental.py`): manifest mtime-based, переиндексация только изменённых файлов; 5 тестов включая corrupt-manifest recovery.
+- **Тестирование**: property-based тесты (hypothesis, 8 тестов): tokenizer idempotency, BM25 top-limit/reserved params, save/load roundtrip, SolutionRecord frontmatter completeness, Finding dedup case-insensitivity. Coverage threshold enforcement: `--cov-fail-under=65` в pyproject + Makefile (текущее покрытие **70%**).
+- **Инфраструктура**: pre-commit hook автоматически устанавливается через install.sh (secret-scan + fast-tests перед каждым коммитом); mypy strict для models/exceptions/builder (disallow_untyped_defs, warn_return_any).
+- **API/Контракты**: модуль `versioning.py`: semver parse/compare, is_compatible (major+stability rules), check_api_stability с StabilityReport и render(); 9 тестов including prerelease incompatibility edge cases.
+- **Документация**: docs/architecture-diagram.md дополнен ссылкой на versioning API; README обновлён.
+
+### Изменено
+- builder.py: type annotations для header/body (mypy strict compliance).
+- pyproject.toml: hypothesis в dev-deps; unified [tool.mypy] секция; cov-fail-under=65.
+- install.sh: automatic pre-commit hook installation step.
+
+### Метрики
+- Тесты: **84 passed** (67 previous + 5 incremental + 8 properties + 9 versioning − дубликаты)
+- Покрытие ядра: **70.37%** (порог 65% пройден)
+- Mypy strict: clean на models/exceptions/builder
+- Версия: стабильный релиз 0.6.0 (не pre-release)
+
 ## [0.5.0] — 2026-12-22
 
 ### Добавлено

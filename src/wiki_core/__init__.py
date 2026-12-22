@@ -7,4 +7,4 @@
 - models: доменные модели (SolutionRecord, Finding, Chunk)
 - security: сканер секретов и валидатор конфигов
 """
-__version__ = "0.5.0"
+__version__ = "0.6.0"

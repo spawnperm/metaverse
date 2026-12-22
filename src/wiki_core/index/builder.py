@@ -14,7 +14,8 @@ def chunk_markdown(text: str) -> list[tuple[str, str]]:
     chunks: list[tuple[str, str]] = []
     lines = text.split("\n")
     title = lines[0].lstrip("# ").strip() if lines else ""
-    header, body = title, []
+    header: str = title
+    body: list[str] = []
     for line in lines:
         if line.startswith("## "):
             if body:
