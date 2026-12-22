@@ -7,7 +7,6 @@ from pathlib import Path
 from ..metrics import get_metrics
 from ..models import Chunk
 from .bm25 import BM25Index
-from ..plugins.hooks import HookPoint, emit_hook
 
 DEFAULT_INDEX_PATH = Path.home() / "UnslothWiki" / ".index" / "bm25.json"
 

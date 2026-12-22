@@ -1,13 +1,16 @@
 """Plugin registry: discovery, registration, lifecycle management."""
+
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 
 @dataclass
 class PluginInfo:
     """Metadata about a registered plugin."""
+
     name: str
     version: str
     description: str

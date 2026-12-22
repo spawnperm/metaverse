@@ -3,7 +3,8 @@
 Allows adding custom indexers, scanners, reporters without modifying core modules.
 Plugins are discovered via entry_points or explicit registration.
 """
-from .registry import PluginRegistry, get_plugin_registry, register_plugin
-from .hooks import HookPoint, emit_hook
 
-__all__ = ["PluginRegistry", "get_plugin_registry", "register_plugin", "HookPoint", "emit_hook"]
+from .hooks import HookPoint, emit_hook
+from .registry import PluginRegistry, get_plugin_registry, register_plugin
+
+__all__ = ["HookPoint", "PluginRegistry", "emit_hook", "get_plugin_registry", "register_plugin"]

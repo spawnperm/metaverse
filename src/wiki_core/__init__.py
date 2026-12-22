@@ -33,9 +33,11 @@ __all__ = [
     "Finding",
     # Health
     "HealthReport",
+    "HookPoint",
     "IndexError_",
     # Metrics
     "MetricsRegistry",
+    "PluginRegistry",
     "RecordParseError",
     "RetroIssue",
     # Retro
@@ -58,16 +60,17 @@ __all__ = [
     "check_api_stability",
     "check_repo_availability",
     "chunk_markdown",
+    "emit_hook",
     "find_relevant_solutions",
     "get_agent",
     "get_metrics",
+    "get_plugin_registry",
     "get_version",
     "is_compatible",
     "parse_catalog",
     "parse_record",
     "parse_version",
     "reset_metrics",
-    "PluginRegistry", "HookPoint", "emit_hook", "get_plugin_registry",
     "safe_scan_tree",
     # Security
     "scan_tree",
@@ -95,8 +98,8 @@ from .exceptions import (
 from .health import Check, HealthReport, check_all
 from .index import BM25Index, build_index, chunk_markdown, search
 from .metrics import MetricsRegistry, get_metrics, reset_metrics
-from .plugins import PluginRegistry, HookPoint, emit_hook, get_plugin_registry
 from .models import Chunk, Finding, SolutionRecord, Status
+from .plugins import HookPoint, PluginRegistry, emit_hook, get_plugin_registry
 from .retro import RetroIssue, RetroReport, analyze_solutions, parse_record
 from .security import SECRET_RULES, ScanResult, SecretHit, SecretScanner, safe_scan_tree, scan_tree
 from .versioning import (

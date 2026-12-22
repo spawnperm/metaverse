@@ -1,5 +1,6 @@
 """Тесты plugin системы."""
-from wiki_core.plugins import PluginRegistry, HookPoint, emit_hook, get_plugin_registry
+
+from wiki_core.plugins import HookPoint, PluginRegistry, get_plugin_registry
 from wiki_core.plugins.registry import PluginInfo
 
 
@@ -24,15 +25,24 @@ def test_registry_duplicate_raises():
 
 def test_hook_points_enum_complete():
     points = {p.value for p in HookPoint}
-    expected = {"post_index_build", "pre_search", "post_search",
-                "pre_scan", "post_scan", "health_check_extra", "retro_extra"}
+    expected = {
+        "post_index_build",
+        "pre_search",
+        "post_search",
+        "pre_scan",
+        "post_scan",
+        "health_check_extra",
+        "retro_extra",
+    }
     assert expected <= points, f"Missing hooks: {expected - points}"
 
 
 def test_emit_hook_calls_callbacks():
     calls = []
-    def callback(**ctx): calls.append(ctx)
-    
+
+    def callback(**ctx):
+        calls.append(ctx)
+
     r = get_plugin_registry()
     r.register_hook("test_hook_xyz", callback)
     # Вручную эмулируем emit для тестового хука

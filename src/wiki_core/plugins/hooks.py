@@ -1,4 +1,5 @@
 """Hook points for plugin extension at key lifecycle moments."""
+
 from __future__ import annotations
 
 from enum import Enum
@@ -9,13 +10,14 @@ from .registry import get_plugin_registry
 
 class HookPoint(str, Enum):
     """Predefined hook points where plugins can attach."""
-    POST_INDEX_BUILD = "post_index_build"       # After BM25 index built
-    PRE_SEARCH = "pre_search"                   # Before search executes
-    POST_SEARCH = "post_search"                 # After results returned
-    PRE_SCAN = "pre_scan"                       # Before secret scan starts
-    POST_SCAN = "post_scan"                     # After scan completes
-    HEALTH_CHECK_EXTRA = "health_check_extra"   # Add custom health checks
-    RETRO_EXTRA = "retro_extra"                 # Add custom retro analysis
+
+    POST_INDEX_BUILD = "post_index_build"  # After BM25 index built
+    PRE_SEARCH = "pre_search"  # Before search executes
+    POST_SEARCH = "post_search"  # After results returned
+    PRE_SCAN = "pre_scan"  # Before secret scan starts
+    POST_SCAN = "post_scan"  # After scan completes
+    HEALTH_CHECK_EXTRA = "health_check_extra"  # Add custom health checks
+    RETRO_EXTRA = "retro_extra"  # Add custom retro analysis
 
 
 def emit_hook(point: HookPoint, **context: Any) -> None:
