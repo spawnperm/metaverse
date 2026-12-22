@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wiki-core"
-version = "0.7.0"
+version = "0.8.0"
 description = "Evolutionary knowledge base core for agent ecosystems (LLM-Wiki)"
 readme = "README.md"
 license = {text = "MIT"}
@@ -26,6 +26,7 @@ dev = ["pytest>=7", "pytest-cov", "ruff", "mypy", "hypothesis>=6"]
 wiki-index = "wiki_core.cli.index:main"
 assistant-agent = "assistant_agent.cli:main"
 wiki-health = "wiki_core.cli.health:main"
+wiki-agents = "wiki_core.cli.agents:main"
 wiki-search = "wiki_core.cli.search:main"
 wiki-import = "wiki_core.cli.import_sessions:main"
 wiki-retro = "wiki_core.cli.retro:main"

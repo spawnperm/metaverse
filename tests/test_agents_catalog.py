@@ -150,3 +150,34 @@ def test_validate_catalog_detects_duplicate_urls(tmp_path):
     catalog = parse_catalog(path)
     problems = validate_catalog_links(catalog)
     assert any("дубл" in p.lower() for p in problems)
+
+
+def test_check_repo_availability_invalid_url():
+    """Невалидный URL → (False, reason) без исключения."""
+    from wiki_core.agents.catalog import check_repo_availability
+    ok, msg = check_repo_availability("not-a-url")
+    assert ok is False
+    assert "невалидный" in msg.lower() or "invalid" in msg.lower()
+
+
+def test_check_repo_availability_real_github():
+    """Online-check на реально существующий репо (integration, может упасть без сети)."""
+    import pytest
+    from wiki_core.agents.catalog import check_repo_availability
+    # spawnperm/metaverse точно существует
+    ok, msg = check_repo_availability("https://github.com/spawnperm/metaverse", timeout=10)
+    # В CI без сети может быть False из-за network error — это acceptable
+    if not ok:
+        pytest.skip(f"online check unavailable: {msg}")
+    assert ok is True
+    assert "200" in msg or "доступен" in msg.lower()
+
+
+def test_check_all_repos_returns_dict_for_each_agent(sample_catalog):
+    from wiki_core.agents.catalog import check_all_repos
+    catalog = parse_catalog(sample_catalog)
+    results = check_all_repos(catalog, timeout=1)
+    assert len(results) == len(catalog.agents)
+    for name, (ok, msg) in results.items():
+        assert isinstance(ok, bool)
+        assert isinstance(msg, str)

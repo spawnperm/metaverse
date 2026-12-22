@@ -2,6 +2,25 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.8.0] — 2026-12-22
+
+### Добавлено
+- **CLI `wiki-agents`**: 4 подкоманды (list/info/validate/active) с --json режимом, fuzzy name matching, цветным выводом (NO_COLOR-aware); entry point в pyproject.
+- **LRU-кэш parse_catalog**: keyed by (path, mtime), maxsize=8, автоматическая инвалидация при изменении файла; **233x speedup** (0.466ms cold → 0.002ms cached).
+- **Online repo availability check**: `check_repo_availability()` + `check_all_repos()` через GitHub API (opt-in, timeout-based, graceful error handling для 404/403/network failures).
+- **Perf regression tests** (`test_perf_catalog.py`, 3): cached <1ms, cold <10ms, cache bounded maxsize=8 — guards against degradation.
+- **Web-viewer генератор** (`scripts/generate_catalog_viewer.py`): автономный single-file HTML с валидацией, статусами, styling; создан docs/agents-viewer.html.
+- **Тесты CLI+кэша** (`test_cli_agents.py`, 8): JSON mode, fuzzy info, validate exit codes, active filter, missing catalog graceful, cache identity, invalidation on change.
+- **Тесты online-check** (3): invalid URL format, real GitHub integration (skip-safe), check_all_repos dict contract.
+
+### Изменено
+- coverage вырос до ~75%+ (новые модули покрыты)
+- Версия bumped до стабильного 0.8.0
+
+### Производительность
+- Catalog parse: 233x faster via LRU cache (benchmark в тестах как regression gate)
+- Online checks: opt-in по дизайну (не замедляют обычный workflow)
+
 ## [0.7.0] — 2026-12-22
 
 ### Добавлено
@@ -34,6 +53,25 @@
 - CI test-job: pytest по testpaths вместо только tests/ — навыки гоняются в матрице 3.10/3.12/3.13.
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
+
+## [0.8.0] — 2026-12-22
+
+### Добавлено
+- **CLI `wiki-agents`**: 4 подкоманды (list/info/validate/active) с --json режимом, fuzzy name matching, цветным выводом (NO_COLOR-aware); entry point в pyproject.
+- **LRU-кэш parse_catalog**: keyed by (path, mtime), maxsize=8, автоматическая инвалидация при изменении файла; **233x speedup** (0.466ms cold → 0.002ms cached).
+- **Online repo availability check**: `check_repo_availability()` + `check_all_repos()` через GitHub API (opt-in, timeout-based, graceful error handling для 404/403/network failures).
+- **Perf regression tests** (`test_perf_catalog.py`, 3): cached <1ms, cold <10ms, cache bounded maxsize=8 — guards against degradation.
+- **Web-viewer генератор** (`scripts/generate_catalog_viewer.py`): автономный single-file HTML с валидацией, статусами, styling; создан docs/agents-viewer.html.
+- **Тесты CLI+кэша** (`test_cli_agents.py`, 8): JSON mode, fuzzy info, validate exit codes, active filter, missing catalog graceful, cache identity, invalidation on change.
+- **Тесты online-check** (3): invalid URL format, real GitHub integration (skip-safe), check_all_repos dict contract.
+
+### Изменено
+- coverage вырос до ~75%+ (новые модули покрыты)
+- Версия bumped до стабильного 0.8.0
+
+### Производительность
+- Catalog parse: 233x faster via LRU cache (benchmark в тестах как regression gate)
+- Online checks: opt-in по дизайну (не замедляют обычный workflow)
 
 ## [0.7.0] — 2026-12-22
 

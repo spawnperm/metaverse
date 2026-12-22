@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -69,7 +70,22 @@ class AgentCatalog:
         return "\n".join(lines)
 
 
+@lru_cache(maxsize=8)
+def _parse_catalog_cached(path_str: str, mtime: float) -> AgentCatalog:
+    """Внутренний кэшируемый парсер (key = path + mtime для инвалидации при изменении)."""
+    return _do_parse_catalog(Path(path_str))
+
+
 def parse_catalog(catalog_path: Path) -> AgentCatalog:
+    """Парсит docs/agents-catalog.md с LRU-кэшированием (инвалидация по mtime)."""
+    try:
+        mtime = catalog_path.stat().st_mtime
+    except OSError:
+        mtime = 0.0
+    return _parse_catalog_cached(str(catalog_path), mtime)
+
+
+def _do_parse_catalog(catalog_path: Path) -> AgentCatalog:
     """Парсит docs/agents-catalog.md из метависа репозитория.
 
     Ожидаемый формат строки таблицы:
@@ -172,3 +188,48 @@ def validate_catalog_links(catalog: AgentCatalog) -> list[str]:
         seen_urls.add(url)
 
     return problems
+
+
+def check_repo_availability(repo_url: str, timeout: int = 5) -> tuple[bool, str]:
+    """Online-проверка доступности репозитория через GitHub API (opt-in).
+
+    Возвращает (available: bool, message: str).
+    Не бросает исключений — сетевые ошибки превращаются в (False, reason).
+    Использовать ОСОЗОЖНО: только явным запросом пользователя или в CI с rate-limit awareness.
+    """
+    import urllib.request
+    import urllib.error
+
+    # Извлекаем owner/repo из URL
+    parts = repo_url.replace("https://github.com/", "").rstrip("/").split("/")
+    if len(parts) != 2:
+        return False, f"невалидный формат URL: {repo_url}"
+
+    owner, repo = parts
+    api_url = f"https://api.github.com/repos/{owner}/{repo}"
+
+    req = urllib.request.Request(api_url, headers={"Accept": "application/vnd.github+json",
+                                                     "User-Agent": "wiki-core-agents-catalog/0.8"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status == 200:
+                return True, f"{owner}/{repo} доступен (HTTP 200)"
+            return False, f"HTTP {resp.status}"
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False, f"{owner}/{repo} не найден (404) — проверьте название репо"
+        if e.code == 403:
+            return False, "rate limit exceeded (403) — подождите или используйте токен"
+        return False, f"HTTP error {e.code}: {e.reason}"
+    except urllib.error.URLError as e:
+        return False, f"сетевая ошибка: {e.reason}"
+    except Exception as e:
+        return False, f"непредвиденная ошибка: {e}"
+
+
+def check_all_repos(catalog: AgentCatalog, timeout: int = 5) -> dict[str, tuple[bool, str]]:
+    """Проверяет все repo_url каталога. Возвращает {agent_name: (available, message)}."""
+    results = {}
+    for agent in catalog.agents:
+        results[agent.name] = check_repo_availability(agent.repo_url, timeout)
+    return results

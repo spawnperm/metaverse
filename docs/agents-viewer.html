@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Каталог агентов Unsloth Studio</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 40px auto; padding: 0 20px; background: #f8f9fa; }
+  h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  th { background: #3498db; color: white; padding: 12px; text-align: left; }
+  td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+  tr.active { background: #f0fdf4; }
+  tr.inactive { background: #fef2f2; opacity: 0.7; }
+  a { color: #3498db; text-decoration: none; } a:hover { text-decoration: underline; }
+  .ok { background: #d1fae5; color: #065f46; padding: 12px; border-radius: 6px; margin: 16px 0; }
+  .warnings { background: #fef3c7; color: #92400e; padding: 12px; border-radius: 6px; margin: 16px 0; }
+  .meta { color: #6b7280; font-size: 0.9em; margin-top: 20px; }
+</style>
+</head>
+<body>
+<h1>🤖 Каталог автономных агентов</h1>
+<div class="ok">✓ Все ссылки валидны</div>
+<table>
+<thead><tr><th>Агент</th><th>Repo</th><th>Версия</th><th>Провайдер</th><th>Статус</th><th>Назначение</th></tr></thead>
+<tbody>
+        <tr class="active">
+            <td><strong>Assistant Reference</strong></td>
+            <td><a href="https://github.com/spawnperm/agent-assistant-reference" target="_blank">agent-assistant-reference</a></td>
+            <td>0.1.0</td>
+            <td>stdlib-only</td>
+            <td>✅ Активен</td>
+            <td>Референсный template для создания новых агентов</td>
+        </tr>
+        <tr class="active">
+            <td><strong>DeepSeek Harness (dsh)</strong></td>
+            <td><a href="https://github.com/spawnperm/agent-dsh-deepseek-harness" target="_blank">agent-dsh-deepseek-harness</a></td>
+            <td>0.3.0-rc.4</td>
+            <td>RouterAI</td>
+            <td>✅ Активен</td>
+            <td>Headless coding automation, bash/file tools</td>
+        </tr>
+        <tr class="active">
+            <td><strong>Pi Coding Agent</strong></td>
+            <td><a href="https://github.com/spawnperm/agent-pi-coding" target="_blank">agent-pi-coding</a></td>
+            <td>1.11.0</td>
+            <td>RouterAI</td>
+            <td>✅ Активен</td>
+            <td>Lightweight TUI/print agent с extensions</td>
+        </tr>
+        <tr class="active">
+            <td><strong>OpenCode</strong></td>
+            <td><a href="https://github.com/spawnperm/agent-opencode" target="_blank">agent-opencode</a></td>
+            <td>2.5.1</td>
+            <td>RouterAI</td>
+            <td>✅ Активен</td>
+            <td>Multi-model polyglot agent, MCP native</td>
+        </tr>
+        <tr class="active">
+            <td><strong>Hermes (Nous)</strong></td>
+            <td><a href="https://github.com/spawnperm/agent-hermes-nous" target="_blank">agent-hermes-nous</a></td>
+            <td>0.19.0</td>
+            <td>RouterAI</td>
+            <td>✅ Активен</td>
+            <td>Memory-first agent с gateway integrations</td>
+        </tr></tbody>
+</table>
+<p class="meta">Всего: 5 | Активных: 5 | Source: docs/agents-catalog.md</p>
+</body>
+</html>
