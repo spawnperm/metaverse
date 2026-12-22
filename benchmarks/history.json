@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "timestamp": "2026-12-22T00:00:00+00:00",
+      "commit": "baseline",
+      "metrics": {
+        "bm25_build_100docs_ms": 10.9,
+        "bm25_search_avg_ms": 1.6,
+        "catalog_parse_cached_ms": 0.002,
+        "secret_scan_repo_ms": 16.5,
+        "observability_trace_overhead_removed": true
+      },
+      "note": "Initial baseline captured during extended optimization session"
+    },
+    {
+      "timestamp": "2026-12-22T05:30:26.638307+00:00",
+      "commit": "0a1bb97",
+      "metrics": {
+        "secret_scan_repo_ms": 17.2,
+        "test_key": 1.0
+      }
+    }
+  ]
+}
