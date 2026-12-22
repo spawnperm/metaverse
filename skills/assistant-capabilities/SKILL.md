@@ -62,3 +62,9 @@ PYTHONPATH=tools python3 -m assistant_agent --llm --model deepseek/deepseek-v3.2
 - `python_exec` в референсной реализации — подпроцесс с таймаутом, НЕ секьюрити-песочница (прод → контейнеры).
 - `web_search` по умолчанию офлайн-заглушка: реальный провайдер подключается через `SearchProvider`.
 - LLM-мозг одноходовый (без function-calling цикла) — точки расширения в `docs/assistant-architecture.md`.
+
+
+## Source Repository
+Этот скилл также доступен в отдельном репозитории агента: [github.com/spawnperm/agent-assistant-reference](https://github.com/spawnperm/agent-assistant-reference)
+
+Central metaverse copy serves as canonical reference; agent-specific adaptations should be committed to the agent's own repo following the skill ownership principle documented in docs/agents-catalog.md.

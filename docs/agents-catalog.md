@@ -89,3 +89,43 @@
 
 ---
 *Catalog maintained by Unsloth Agent Ecosystem. Last updated: 2026-12-22.*
+
+
+## Центральный агент-оркестратор
+
+**Роль**: metaverse repository + wiki-core пакет служат central agent orchestrator для всей экосистемы.
+
+### Функции оркестратора
+1. **Чтение реестра**: `wiki_core.agents.parse_catalog(docs/agents-catalog.md)` предоставляет программный доступ к списку агентов через CLI (`wiki-agents list/info/validate/active`) и Python API
+2. **Валидация**: JSON Schema (`schemas/agents-catalog.schema.json`) обеспечивает соответствие формата каталога при каждом CI run; `validate_catalog_links()` проверяет URL конвенции offline
+3. **Health monitoring**: `check_agents_catalog()` интегрирован в health-check check_all —отчёт показывает количество активных агентов как first-class citizen alongside package/wiki/configs checks
+4. **Config synchronization**: `scripts/sync_agent_configs.sh [--dry-run] [--agent NAME]` distributes shared RouterAI configuration from metaverse/configs/ to agent runtime directories
+5. **Skill distribution**: Общие скиллы (knowledge-base, mermaid-diagrams-charts, office-documents, repo-hygiene, skill-creator) живут в metaverse/skills/ и доступны всем агентам; агент-специфичные скиллы хранятся в各自的 repos
+
+### Как добавить нового агента
+1. Создай GitHub repo `spawnperm/agent-<name>` following naming convention
+2. Добавь README.md с sections: Назначение, Архитектура, Быстрый старт, Integration with metaverse, Метрики
+3. Обнови этот каталог (новая строка в сводной таблице + раздел с целью)
+4. Если агент использует RouterAI → скопируй config pattern из metaverse/configs/
+5. Запусти health-check чтобы убедиться в готовности: `wiki-health --agent <name>`
+6. Agent-specific skills размещаются в `<repo>/skills/<skill-name>/SKILL.md` внутри agent repo
+
+### Матрица владения скиллами
+| Скилл | Владелец | Расположение |
+|-------|----------|--------------|
+| assistant-capabilities | agent-assistant-reference | its own repo |
+| dsh-headless-coding | agent-dsh-deepseek-harness | its own repo ✅ NEW |
+| pi-interactive-coding | agent-pi-coding | its own repo ✅ NEW |
+| opencode-multi-model | agent-opencode | its own repo ✅ NEW |
+| hermes-memory-first | agent-hermes-nous | its own repo ✅ NEW |
+| knowledge-base | ALL agents (shared) | metaverse/skills/ |
+| external-agents-cli | ALL agents (shared) | metaverse/skills/ |
+| github-api-commits | CI infrastructure | metaverse/skills/ |
+| mermaid-diagrams-charts | ALL agents (shared) | metaverse/skills/ |
+| office-documents-docx-xlsx | ALL agents (shared) | metaverse/skills/ |
+| office-presentations-pptx | ALL agents (shared) | metaverse/skills/ |
+| python-sandbox-execution | ALL agents (shared) | metaverse/skills/ |
+| repo-hygiene | ALL agents (shared) | metaverse/skills/ |
+| skill-creator | ALL agents (shared) | metaverse/skills/ |
+
+Принцип: **agent-specific capabilities → agent's repo; cross-agent utilities → central metaverse repo.**
