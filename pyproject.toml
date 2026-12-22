@@ -44,6 +44,24 @@ addopts = "-q --cov=wiki_core --cov-report=term-missing --cov-fail-under=65"
 line-length = 100
 target-version = "py310"
 
+[tool.ruff.lint.per-file-ignores]
+# Tests: pytest idioms legitimately trigger these rules
+"tests/*" = [
+    "BLE001",   # blind except in test helpers/cleanup
+    "F841",     # unused fixture variables, captured outputs
+    "PLW1510",  # subprocess.run without check (we assert returncode explicitly)
+    "S102",     # exec() in API contract tests (star-import verification)
+    "S110",     # try-except-pass in error path testing
+    "SIM115",   # open() without context manager in fixture setup
+    "B023",     # loop variable binding in parametrize/test generation
+]
+# Source modules with intentional graceful degradation / ReDoS protection
+"src/wiki_core/security/safe_scan.py" = ["BLE001", "S110"]  # file access errors expected; timeout fallback
+"src/wiki_core/agents/catalog.py" = ["BLE001", "SIM115"]    # catalog parse failure degrades gracefully
+"src/wiki_core/cli/agents.py" = ["SIM115"]                   # help output via print not context mgr
+"src/wiki_core/health/checker.py" = ["BLE001"]               # health checks never crash the report
+
+
 [tool.mypy]
 python_version = "3.10"
 warn_unused_ignores = true

@@ -19,28 +19,58 @@ __version__ = "0.10.1"
 
 # Публичный API — всё остальное считается внутренним
 __all__ = [
-    # Models
-    "SolutionRecord", "Chunk", "Finding", "Status",
-    # Exceptions
-    "WikiCoreError", "IndexError_", "RecordParseError",
-    "ConfigValidationError", "SecretFoundError", "AgentUnavailableError",
-    # Index
-    "BM25Index", "build_index", "search", "chunk_markdown",
+    "SECRET_RULES",
     # Agents
-    "AgentCatalog", "AgentInfo", "parse_catalog", "get_agent",
-    "validate_catalog_links", "check_repo_availability", "find_relevant_solutions",
-    # Security
-    "scan_tree", "safe_scan_tree", "SecretScanner", "ScanResult",
-    "SECRET_RULES", "SecretHit",
+    "AgentCatalog",
+    "AgentInfo",
+    "AgentUnavailableError",
+    # Index
+    "BM25Index",
+    "Check",
+    "Chunk",
+    "ConfigValidationError",
+    "Finding",
     # Health
-    "HealthReport", "Check", "check_all",
-    # Retro
-    "RetroReport", "RetroIssue", "analyze_solutions", "parse_record",
+    "HealthReport",
+    "IndexError_",
     # Metrics
-    "MetricsRegistry", "get_metrics", "reset_metrics",
+    "MetricsRegistry",
+    "RecordParseError",
+    "RetroIssue",
+    # Retro
+    "RetroReport",
+    "ScanResult",
+    "SecretFoundError",
+    "SecretHit",
+    "SecretScanner",
+    # Models
+    "SolutionRecord",
+    "StabilityReport",
+    "Status",
     # Versioning
-    "Version", "parse_version", "get_version", "is_compatible",
-    "check_api_stability", "StabilityReport",
+    "Version",
+    # Exceptions
+    "WikiCoreError",
+    "analyze_solutions",
+    "build_index",
+    "check_all",
+    "check_api_stability",
+    "check_repo_availability",
+    "chunk_markdown",
+    "find_relevant_solutions",
+    "get_agent",
+    "get_metrics",
+    "get_version",
+    "is_compatible",
+    "parse_catalog",
+    "parse_record",
+    "parse_version",
+    "reset_metrics",
+    "safe_scan_tree",
+    # Security
+    "scan_tree",
+    "search",
+    "validate_catalog_links",
 ]
 
 from .agents import (

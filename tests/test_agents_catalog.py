@@ -179,6 +179,6 @@ def test_check_all_repos_returns_dict_for_each_agent(sample_catalog):
     catalog = parse_catalog(sample_catalog)
     results = check_all_repos(catalog, timeout=1)
     assert len(results) == len(catalog.agents)
-    for name, (ok, msg) in results.items():
+    for name, (ok, msg) in results.items():  # noqa: PERF102 — need both key+value
         assert isinstance(ok, bool)
         assert isinstance(msg, str)

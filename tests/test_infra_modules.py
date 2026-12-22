@@ -75,7 +75,7 @@ def test_new_rules_detect_samples():
         # Конкатенация: тестовый sample не должен триггерить собственный сканер репо
         ("credential-uri", "postgres://" + "user:secretpass@db.example.com:5432/mydb"),
     ]
-    scanner_rules = dict((name, pat) for name, pat, _ in SECRET_RULES)
+    scanner_rules = {name: pat for name, pat, _ in SECRET_RULES}
     for rule_name, sample in samples:
         assert rule_name in scanner_rules, f"правило {rule_name} отсутствует"
         assert scanner_rules[rule_name].search(sample), f"{rule_name} не детектит образец"

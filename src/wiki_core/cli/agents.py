@@ -23,10 +23,10 @@ def main() -> int:
     p_info.add_argument("name", help="Имя агента (точное или частичное)")
 
     # validate
-    p_val = sub.add_parser("validate", help="Проверить ссылки каталога")
+    sub.add_parser("validate", help="Проверить ссылки каталога")
 
     # active
-    p_active = sub.add_parser("active", help="Только активные агенты")
+    sub.add_parser("active", help="Только активные агенты")
 
     args = parser.parse_args()
     cmd = args.command or "list"
@@ -38,7 +38,7 @@ def main() -> int:
 
     try:
         catalog = parse_catalog(catalog_path)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(CRIT(f"Ошибка парсинга: {e}"), file=sys.stderr)
         return 1
 

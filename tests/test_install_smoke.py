@@ -2,7 +2,6 @@
 import subprocess
 import sys
 
-
 CLI_COMMANDS = [
     ("wiki_core.cli.index", ["--help"]),
     ("wiki_core.cli.search", ["--help"]),

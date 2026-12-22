@@ -62,8 +62,8 @@ def _scan_file_safe(path: Path, timeout: int = SCAN_TIMEOUT_SECONDS) -> list[Sec
         for rule_name, pattern, severity in SECRET_RULES:
             # Таймаут через signal.alarm (Unix only; на Windows просто пропускаем)
             if hasattr(signal, "SIGALRM"):
-                def handler(signum, frame):
-                    raise RegexTimeoutError(f"regex {rule_name} превысил {timeout}s")
+                def handler(signum, frame, _rn=rule_name):
+                    raise RegexTimeoutError(f"regex {_rn} превысил {timeout}s")
                 old_handler = signal.signal(signal.SIGALRM, handler)
                 signal.alarm(timeout)
                 try:

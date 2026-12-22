@@ -33,7 +33,7 @@ def test_no_change_returns_empty_diff(tmp_path):
     incremental_build(wiki, idx_path, man_path)
 
     # Второй build без изменений → должен вернуть пустой diff
-    index2, changed2 = incremental_build(wiki, idx_path, man_path)
+    _, changed2 = incremental_build(wiki, idx_path, man_path)
     assert changed2 == []  # ничего не изменилось
     assert not needs_full_rebuild(wiki, man_path)
 

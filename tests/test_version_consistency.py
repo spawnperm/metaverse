@@ -1,7 +1,5 @@
 """Контракт-тест: согласованность версии пакета, CHANGELOG и git tag."""
 import re
-import subprocess
-from pathlib import Path
 
 
 def test_package_version_matches_changelog_latest():
