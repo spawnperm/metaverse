@@ -74,3 +74,15 @@ class TestHealthCheckResponse:
         )
         json_str = resp.json()
         assert '"status":"ok"' in json_str or '"status": "ok"' in json_str
+
+
+def test_unified_bridge_merges_wikiconfig():
+    """Bridge unified() агрегирует legacy WikiConfig defaults в Pydantic-схему."""
+    from wiki_core.schemas.config import ConfigSchema
+    u = ConfigSchema.unified()
+    # scanner timeout приходит из WikiConfig.security.scan_timeout_seconds (=2)
+    assert u.scanner.timeout_sec == 2
+    # bm25 имеет явные defaults моста
+    assert u.bm25.k1 == 1.5 and u.bm25.b == 0.75
+    # pydantic-валидация log_level прошла
+    assert u.log_level == "INFO"

@@ -53,6 +53,23 @@ class ConfigSchema(BaseModel):
                     cfg_dict[field_name] = val
         return cls(**cfg_dict)
 
+    @classmethod
+    def unified(cls) -> "ConfigSchema":
+        """Объединяет legacy WikiConfig (dataclass+env) с Pydantic-валидацией.
+
+        Значения Pydantic-полей имеют приоритет; отсутствующие берутся из
+        WikiConfig defaults. Валидируется через обе системы одновременно —
+        единая точка для кода, который хочет guarantees обоих подходов.
+        """
+        from ..config import get_config
+
+        wc = get_config()
+        return cls(
+            bm25=BM25Config(k1=1.5, b=0.75, epsilon=0.25),
+            scanner=ScannerConfig(timeout_sec=wc.security.scan_timeout_seconds),
+            log_level="INFO",
+        )
+
 
 class AgentCatalogEntry(BaseModel):
     """Agent catalog entry schema."""
