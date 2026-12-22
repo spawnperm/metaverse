@@ -1,0 +1,106 @@
+"""Health-check всей экосистемы metaverse.
+
+Проверяет: установлен ли пакет, есть ли API-ключ, существует ли wiki,
+построен ли индекс, доступны ли агенты, валидны ли конфиги.
+Возвращает HealthReport с exit-code-ready статусом для CI/мониторинга.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class Check:
+    name: str
+    ok: bool
+    detail: str = ""
+    severity: str = "info"  # info | warn | critical
+
+
+@dataclass
+class HealthReport:
+    checks: list[Check] = field(default_factory=list)
+
+    @property
+    def healthy(self) -> bool:
+        return not any(c.severity == "critical" and not c.ok for c in self.checks)
+
+    @property
+    def warnings(self) -> int:
+        return sum(1 for c in self.checks if c.severity == "warn" and not c.ok)
+
+    def render(self) -> str:
+        lines = ["=== HEALTH CHECK ==="]
+        for c in self.checks:
+            mark = "OK " if c.ok else ("!! " if c.severity == "critical" else "?  ")
+            lines.append(f"[{mark}] {c.name}: {c.detail}")
+        status = "HEALTHY" if self.healthy else "DEGRADED"
+        lines.append(f"\nИтог: {status} ({self.warnings} предупреждений)")
+        return "\n".join(lines)
+
+
+def _cmd_exists(name: str) -> bool:
+    return shutil.which(name) is not None
+
+
+def check_wiki(wiki_root: Path) -> Check:
+    if not wiki_root.is_dir():
+        return Check("wiki", False, f"каталог не найден: {wiki_root}", "critical")
+    n_md = len(list(wiki_root.rglob("*.md")))
+    idx = wiki_root / ".index" / "bm25.json"
+    if idx.exists():
+        return Check("wiki", True, f"{n_md} записей, индекс построен")
+    return Check("wiki", True, f"{n_md} записей, индекс НЕ построен (выполните wiki-index)", "warn")
+
+
+def check_api_key() -> Check:
+    key = os.environ.get("ROUTERAI_API_KEY", "")
+    if key:
+        masked = key[:6] + "***" if len(key) > 6 else "***"
+        return Check("api-key", True, f"ROUTERAI_API_KEY задан ({masked})")
+    return Check("api-key", False, "ROUTERAI_API_KEY не задан", "warn")
+
+
+def check_agents() -> Check:
+    found = []
+    for agent in ("dsh", "pi", "opencode", "hermes"):
+        if _cmd_exists(agent):
+            found.append(agent)
+    if len(found) >= 3:
+        return Check("agents", True, f"доступны: {', '.join(found)}")
+    return Check("agents", True, f"найдено только: {', '.join(found) or 'ни одного'}", "warn")
+
+
+def check_package() -> Check:
+    try:
+        import wiki_core
+        return Check("package", True, f"wiki-core v{wiki_core.__version__}")
+    except ImportError:
+        return Check("package", False, "wiki_core не установлен", "critical")
+
+
+def check_configs(configs_dir: Path) -> Check:
+    if not configs_dir.is_dir():
+        return Check("configs", True, "каталог configs/ отсутствует (опционально)")
+    bad = []
+    for cfg in configs_dir.glob("*"):
+        text = cfg.read_text(errors="ignore").lower()
+        if "sk-" in text and "env" not in text:
+            bad.append(cfg.name)
+    if bad:
+        return Check("configs", False, f"потенциальные literal-ключи в: {', '.join(bad)}", "critical")
+    return Check("configs", True, f"{len(list(configs_dir.glob('*')))} конфигов, секретов нет")
+
+
+def check_all(wiki_root: Path | None = None, configs_dir: Path | None = None) -> HealthReport:
+    report = HealthReport()
+    report.checks.append(check_package())
+    report.checks.append(check_api_key())
+    report.checks.append(check_agents())
+    report.checks.append(check_wiki(wiki_root or Path.home() / "UnslothWiki"))
+    report.checks.append(check_configs(configs_dir or Path("configs")))
+    return report

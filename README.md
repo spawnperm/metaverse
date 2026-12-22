@@ -71,6 +71,7 @@ wiki-retro ~/UnslothWiki/solutions   # ретроспектива качеств
 | `make index` / `make search Q="..."` | индекс и поиск wiki |
 | `make retro` / `make import` | ретроспектива / импорт сессий |
 | `make docker-build` / `make docker-run` | контейнеризация |
+| `wiki-health [--json]` | проверка здоровья экосистемы (CI/мониторинг) |
 
 ### CI/CD (.github/workflows/ci.yml)
 5 джобов с gated-зависимостями: **lint → security-scan → test (матрица 3.10/3.12/3.13) → integration → package**.

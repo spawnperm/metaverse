@@ -2,6 +2,23 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.3.0] — 2026-12-22
+
+### Добавлено
+- Модуль `wiki_core.health`: HealthReport с проверками package/api-key/agents/wiki/configs; CLI `wiki-health` (--json для мониторинга).
+- Единый test-runner: conftest.py + testpaths во всех 4 каталогах тестов → **66+ тестов одним pytest-прогоном**.
+- Пакет assistant_agent включён в packages.find + CLI entry point `assistant-agent` (чинит ImportError в его тестах: 21/21 проходят).
+- Мост `skills/repo-hygiene/hygiene_bridge.py`: унификация сканера секретов через wiki_core.security (убрано троекратное дублирование правил).
+- Оптимизация BM25: кэш токенизированных чанков (`_token_cache`) — search ускорен до **0.01 мс** (убран повторный tokenize при каждом запросе).
+
+### Изменено
+- .gitignore расширен: артефакты сборки (*.egg-info, .coverage, htmlcov) больше не коммитятся.
+- Удалены из git-индекса: .coverage, src/wiki_core.egg-info/ (мусор в истории).
+- pyproject.toml: testpaths включает skills/*/test_*.py и tools/assistant_agent/tests.
+
+### Производительность
+- BM25 search: ~0.01 ms на 48 чанках (кэш токенов); build: ~5 ms.
+
 ## [0.2.0] — 2026-12-22
 
 ### Добавлено

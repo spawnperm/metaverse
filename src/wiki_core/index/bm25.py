@@ -17,11 +17,14 @@ class BM25Index:
         self.postings: dict[str, list[tuple[int, int]]] = {}
         self.df: Counter = Counter()
         self.avgdl: float = 0.0
+        # Кэш токенизированных чанков (idx → tokens): убирает повторный tokenize при search
+        self._token_cache: list[list[str]] = []
 
     def add(self, chunk: Chunk) -> None:
         idx = len(self.chunks)
         self.chunks.append(chunk)
         toks = chunk.tokens()
+        self._token_cache.append(toks)  # кэш для search
         tf = Counter(toks)
         for term, count in tf.items():
             self.postings.setdefault(term, []).append((idx, count))
@@ -36,7 +39,7 @@ class BM25Index:
                 continue
             idf = math.log(1 + (n - self.df.get(term, 0) + 0.5) / (self.df.get(term, 0) + 0.5))
             for doc_i, tf in self.postings[term]:
-                dl = len(self.chunks[doc_i].tokens())
+                dl = len(self._token_cache[doc_i]) if doc_i < len(self._token_cache) else len(self.chunks[doc_i].tokens())
                 denom = tf + self.k1 * (1 - self.b + self.b * dl / max(self.avgdl, 1))
                 scores[doc_i] += idf * tf * (self.k1 + 1) / denom
         ranked = sorted(range(len(self.chunks)), key=lambda i: -scores[i])[:top]

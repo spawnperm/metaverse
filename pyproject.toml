@@ -24,15 +24,19 @@ dev = ["pytest>=7", "pytest-cov", "ruff", "mypy"]
 
 [project.scripts]
 wiki-index = "wiki_core.cli.index:main"
+assistant-agent = "assistant_agent.cli:main"
+wiki-health = "wiki_core.cli.health:main"
 wiki-search = "wiki_core.cli.search:main"
 wiki-import = "wiki_core.cli.import_sessions:main"
 wiki-retro = "wiki_core.cli.retro:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "tools"]
+include = ["wiki_core*", "assistant_agent*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "tools/assistant_agent/tests", "skills/repo-hygiene", "skills/github-api-commits"]
+python_files = ["test_*.py"]
 addopts = "-q --cov=wiki_core --cov-report=term-missing"
 
 [tool.ruff]

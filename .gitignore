@@ -1,4 +1,20 @@
-*.env
-.index/
+# Артефакты сборки и тестов
+*.egg-info/
+build/
+dist/
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
 __pycache__/
-node_modules/
+*.pyc
+
+# Секреты и локальные данные (никогда не коммитить)
+*.env
+!.env.example
+.index/
+*.log
+
+# ОС/редакторы
+.DS_Store
+*.swp

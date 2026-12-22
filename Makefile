@@ -44,4 +44,6 @@ docker-build:       ## Сборка образа
 	docker build -t wiki-core:latest .
 
 docker-run:         ## Запуск ретро в контейнере
+\nhealth:				## Health-check экосистемы
+	$(PY) -m wiki_core.cli.health $(HOME)/UnslothWiki --configs configs
 	docker run --rm -v $(HOME)/UnslothWiki:/data wiki-core:latest python3 -m wiki_core.cli.retro /data/solutions
