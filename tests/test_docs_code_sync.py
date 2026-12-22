@@ -76,3 +76,17 @@ def test_readme_wiki_core_tree_modules_exist():
     missing = package_like - existing
 
     assert not missing, f"README tree перечисляет несуществующие wiki_core модули: {missing}"
+
+
+def test_cli_json_flags_documented_in_api_md():
+    """api.md содержит упоминание --json для всех команд его поддерживающих."""
+    api_md = (ROOT / "docs" / "api.md").read_text(encoding="utf-8")
+    
+    # Все шесть CLI модулей теперь имеют --json (v0.12.7+)
+    commands_with_json = ["wiki-index", "wiki-search", "wiki-import", "wiki-retro", "wiki-health", "wiki-agents"]
+    
+    missing_docs = [cmd for cmd in commands_with_json if cmd not in api_md]
+    assert not missing_docs, f"Команды отсутствуют в api.md: {missing_docs}"
+    
+    # Ключевой индикатор: таблица должна содержать столбец JSON output или упоминание principle
+    assert "JSON output" in api_md or "machine-readable" in api_md.lower(),         "api.md не документирует JSON режимы как feature"

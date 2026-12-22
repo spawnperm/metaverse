@@ -75,14 +75,16 @@ check_api_stability(old, new) -> StabilityReport
 ```
 
 ## CLI entry points
-| Команда | Аргументы | Exit codes |
-|---|---|---|
-| `wiki-index [root] [--index-path P]` | | 0 |
-| `wiki-search QUERY [--top N] [--json]` | | 0 / 1 нет индекса |
-| `wiki-import [--agent X\|all] [--max-files N]` | | 0 / 2 unknown agent |
-| `wiki-retro [dir] [--save-report P] [--quiet]` | | 0 чисто / 1 проблемы |
-| `wiki-health [--wiki-root P] [--configs P] [--json]` | | 0 healthy / 1 degraded |
-| `wiki-agents {list\|info NAME\|validate\|active} [--json]` | | 0 / 1 not found |
+| Команда | Аргументы | Exit codes | JSON output |
+|---|---|---|---|
+| `wiki-index [root] [--index-path P] [--mode M] [--json]` | root default ~/UnslothWiki | 0 / 2 contract error | `{status, chunks, index_path, mode}` |
+| `wiki-search QUERY [--top N] [--json]` | query required | 0 / 1 нет индекса | `[{file, header, score, preview}]` |
+| `wiki-import [--agent X\|all] [--max-files N] [--drafts-dir D] [--json]` | agent choices from registry | 0 / 2 unknown agent | `{status: no_findings\|ok, drafts: [...]}` |
+| `wiki-retro [dir] [--save-report P] [--quiet] [--json]` | dir default solutions/ | 0 чисто / 1 проблемы | `{total, ok, issues: [{kind, record_number, detail}]}` |
+| `wiki-health [--wiki-root P] [--configs P] [--json]` | optional path overrides | 0 healthy / 1 degraded | `{healthy, warnings, checks: [{name, ok, severity, detail}]}` |
+| `wiki-agents {list\|info NAME\|validate\|active} [--json]` | subcommand required for info | 0 / 1 not found | list: array; others: text with JSON list option |
+
+**Принцип v0.12.7+**: все data-producing команды имеют uniform `--json` режим achieving complete machine-readable API surface parity.
 | `assistant-agent` | REPL assistant_agent | 0 |
 
 ## Скрипты
