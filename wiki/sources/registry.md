@@ -9,7 +9,7 @@
 | github.com/deepseek-ai/deepseek-harness | установка dsh, структура профилей, cordis.patch.yml | 2026-12 |
 | github.com/earendil-works/pi | pi-coding-agent: install, auth, mcp, print-режим | 2026-12 |
 | npm registry (npm view) | проверка существования пакетов/версий до установки | 2026-12 |
-| GitHub REST API (api.github.com) | проверка репо/релизов/структуры без клонирования | 2026-12 |
+| GitHub REST API (api.github.com) | проверка репо/релизов/структуры без клонирования; атомарные коммиты Git Data API (blobs→tree→commit→ref) | 2026-12 |
 
 ## Официальные доки инструментов (по ссылкам из поиска, сверять с GitHub)
 - opencode.ai/docs — CLI, конфигурация, MCP

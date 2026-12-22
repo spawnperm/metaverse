@@ -15,7 +15,9 @@ metaverse/
 │   ├── knowledge-base/              # работа с LLM-Wiki (читать до/писать после)
 │   ├── github-api-commits/          # коммиты через GitHub REST API (без git-транспорта)
 │   ├── repo-hygiene/                # сканер секретов + линт SKILL.md/wiki
-│   └── assistant-capabilities/      # навыки/инструменты/правила облачного ассистента
+│   ├── assistant-capabilities/      # навыки/инструменты/правила облачного ассистента
+│   ├── skill-creator/               # скаффолдер новых навыков (new_skill.py)
+│   └── python-sandbox-execution/    # фоновый запуск/лимиты песочницы (bg_run.py)
 ├── wiki/            # эволюционная база знаний (LLM-Wiki)
 │   ├── INDEX.md               # протокол ведения + RAG-протокол
 │   ├── playbook/              # способы поиска, выбор栈, каталог MCP

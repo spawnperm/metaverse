@@ -35,7 +35,7 @@ where = ["src", "tools"]
 include = ["wiki_core*", "assistant_agent*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "tools/assistant_agent/tests", "skills/repo-hygiene", "skills/github-api-commits"]
+testpaths = ["tests", "tools/assistant_agent/tests", "skills/repo-hygiene", "skills/github-api-commits", "skills/skill-creator", "skills/python-sandbox-execution"]
 python_files = ["test_*.py"]
 addopts = "-q --cov=wiki_core --cov-report=term-missing"
 

@@ -26,3 +26,4 @@
 | Новая повторяющаяся процедура | skill-creator |
 | Коммит/пуш при заблокированном git-транспорте | github-api-commits |
 | Проверка репо на секреты / линт навыков и wiki | repo-hygiene |
+| Долгие команды и лимиты Python-песочницы | python-sandbox-execution |
