@@ -7,6 +7,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
+from ..config import get_config
 from ..models import Chunk
 
 
@@ -33,7 +34,8 @@ class BM25Index:
         self.df.update(set(toks))
         self.avgdl = (self.avgdl * idx + len(toks)) / (idx + 1)
 
-    def search(self, query: str, top: int = 5) -> list[tuple[Chunk, float]]:
+    def search(self, query: str, top: int | None = None) -> list[tuple[Chunk, float]]:
+        top = top if top is not None else get_config().index.default_top_k
         scores = [0.0] * len(self.chunks)
         n = max(len(self.chunks), 1)
         for term in _tokenize_query(query):
