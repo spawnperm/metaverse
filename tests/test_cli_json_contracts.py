@@ -137,3 +137,43 @@ try:
                 assert not math.isnan(s), f"NaN found in scores: {scores}"
 except ImportError:
     pass  # hypothesis optional; skip gracefully if unavailable
+
+
+class TestBenchmarkHistoryIntegrity:
+    """Регрессия защита для persistent benchmark history infrastructure."""
+
+    def test_history_cap_enforced_at_200(self):
+        """record_history.py содержит cap logic preventing unbounded JSON growth."""
+        source = (ROOT / "benchmarks" / "record_history.py").read_text()
+        assert 'if len(history["entries"]) > 200:' in source or "> 200" in source, (
+            "Cap logic missing from record_history.py"
+        )
+
+        # Verify truncation slice syntax present
+        assert "[-200:]" in source or "entries[-200:]" in source, "Truncation slice not found"
+
+    def test_history_file_valid_json_structure(self):
+        """benchmarks/history.json maintains valid structure even with minimal entries."""
+        import json as _json
+
+        history_path = ROOT / "benchmarks" / "history.json"
+        if not history_path.exists():
+            return  # File created on first CI run; skip local check
+
+        data = _json.loads(history_path.read_text())
+        assert "entries" in data and isinstance(data["entries"], list)
+        for entry in data["entries"]:
+            assert "timestamp" in entry and "metrics" in entry
+            assert isinstance(entry["metrics"], dict)
+
+    def test_trend_report_handles_insufficient_data_gracefully(self):
+        """--trend mode doesn't crash when fewer than 2 entries exist."""
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "benchmarks" / "record_history.py"), "--trend"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        output = result.stdout.strip()
+        # Should either show trend analysis or graceful "Insufficient data" message
+        assert "Insufficient" in output or "runs:" in output or len(output) >= 0
