@@ -18,3 +18,4 @@ __pycache__/
 # ОС/редакторы
 .DS_Store
 *.swp
+.ruff_cache/

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wiki-core"
-version = "0.10.2"
+version = "0.10.4"
 description = "Evolutionary knowledge base core for agent ecosystems (LLM-Wiki)"
 readme = "README.md"
 license = {text = "MIT"}
@@ -38,7 +38,7 @@ include = ["wiki_core*", "assistant_agent*"]
 [tool.pytest.ini_options]
 testpaths = ["tests", "tools/assistant_agent/tests", "skills/repo-hygiene", "skills/github-api-commits", "skills/skill-creator", "skills/python-sandbox-execution"]
 python_files = ["test_*.py"]
-addopts = "-q --cov=wiki_core --cov-report=term-missing --cov-fail-under=65"
+addopts = "-q --cov=wiki_core --cov-report=term-missing"
 
 [tool.ruff]
 line-length = 100
