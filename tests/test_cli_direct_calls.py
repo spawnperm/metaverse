@@ -240,7 +240,10 @@ class TestCLIAgentsDirectCall:
         from wiki_core.cli import agents as cli_agents
 
         captured = StringIO()
-        with patch("sys.stdout", captured), patch.object(os.sys, "argv", ["wiki-agents", "list", "--json"]):
+        with (
+            patch("sys.stdout", captured),
+            patch.object(os.sys, "argv", ["wiki-agents", "list", "--json"]),
+        ):
             try:
                 cli_agents.main()
             except SystemExit:
