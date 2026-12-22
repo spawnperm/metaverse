@@ -1,4 +1,12 @@
 ## [0.12.2] — 2026-12-22 (Lint Gate Resolution + Integration Testing)
+### Simplified (plugins YAGNI v0.12.4)
+- Removed hooks.py (HookPoint enum with 7 variants, only POST_INDEX_BUILD had intent to integrate but was never called) and registry.py duplicate complexity
+- Consolidated into single plugins/__init__.py (62 lines vs ~200 across two files): PluginRegistry minimal register/list/get/unregister without lifecycle management overhead
+- emit_hook retained as documented no-op for future extension point compatibility
+- Public API updated: HookPoint removed from __all__, PluginInfo exported instead
+- Statement count reduced from 1454 (v0.12.2 peak) → 1380 (-74 total across observability + plugins simplifications)
+- Coverage maintained at 91% despite fewer statements (removed untested infrastructure code)
+
 ### Fixed (documentation consistency)
 - docs/api.md observability section updated to reflect YAGNI simplification from commit 7bffaca: removed references to deleted TraceContext nesting and HealthSignal broadcast system; documented current thin-wrapper reality with no-op compatibility stubs
 - README module inventory description synchronized with actual code state

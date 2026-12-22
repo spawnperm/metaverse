@@ -1,7 +1,6 @@
-"""Тесты plugin системы."""
+"""Тесты минимизированного plugin system (post-YAGNI v0.12.4)."""
 
-from wiki_core.plugins import HookPoint, PluginRegistry, get_plugin_registry
-from wiki_core.plugins.registry import PluginInfo
+from wiki_core.plugins import PluginInfo, PluginRegistry, emit_hook, get_plugin_registry
 
 
 def test_registry_register_and_get():
@@ -23,36 +22,20 @@ def test_registry_duplicate_raises():
         pass
 
 
-def test_hook_points_enum_complete():
-    points = {p.value for p in HookPoint}
-    expected = {
-        "post_index_build",
-        "pre_search",
-        "post_search",
-        "pre_scan",
-        "post_scan",
-        "health_check_extra",
-        "retro_extra",
-    }
-    assert expected <= points, f"Missing hooks: {expected - points}"
-
-
-def test_emit_hook_calls_callbacks():
-    calls = []
-
-    def callback(**ctx):
-        calls.append(ctx)
-
-    r = get_plugin_registry()
-    r.register_hook("test_hook_xyz", callback)
-    # Вручную эмулируем emit для тестового хука
-    for cb in r.get_hooks("test_hook_xyz"):
-        cb(test_key="test_value")
-    assert len(calls) == 1
-    assert calls[0]["test_key"] == "test_value"
+def test_emit_hook_noop_does_not_crash():
+    """emit_hook currently no-op but must not raise."""
+    emit_hook("post_index_build", chunks=42)  # Should complete without error
 
 
 def test_global_registry_singleton():
     r1 = get_plugin_registry()
     r2 = get_plugin_registry()
     assert r1 is r2
+
+
+def test_unregister_removes_plugin():
+    r = PluginRegistry()
+    r.register(PluginInfo(name="temp", version="0.1"))
+    assert r.get("temp") is not None
+    r.unregister("temp")
+    assert r.get("temp") is None

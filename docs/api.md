@@ -92,24 +92,15 @@ check_api_stability(old, new) -> StabilityReport
 - `scripts/install.sh` — установка пакета+skills+wiki+configs+cron+pre-commit
 
 
-## Модуль `wiki_core.plugins` (v0.10.7+)
+## Модуль `wiki_core.plugins` (v0.12.4+, упрощён по YAGNI)
 ```python
 PluginRegistry(): register(info) / unregister(name) / get(name) / list_plugins()
-  .register_hook(hook_name, callback) / .get_hooks(hook_name)
-PluginInfo(name, version, description, enabled=True, metadata={})
-HookPoint(Enum): POST_INDEX_BUILD | PRE_SEARCH | POST_SEARCH | 
-                 PRE_SCAN | POST_SCAN | HEALTH_CHECK_EXTRA | RETRO_EXTRA
-emit_hook(point: HookPoint, **context) → None   # fires all callbacks gracefully
-get_plugin_registry() → singleton               # global registry instance
+PluginInfo(name, version="0.1.0", description="", enabled=True, metadata={})
+emit_hook(point: str, **context) → None    # currently no-op; post_index_build emitted by builder when integrated
+get_plugin_registry() → singleton          # global registry instance  
+register_plugin(info)                      # convenience wrapper
 ```
-Контракт: plugins не должны крэшить хост; ошибки в callbacks проглатываются (логировать в production).
-Пример использования:
-```python
-from wiki_core.plugins import get_plugin_registry, PluginInfo, HookPoint, emit_hook
-reg = get_plugin_registry()
-reg.register(PluginInfo(name="my-indexer", version="1.0", description="Custom BM25 params"))
-reg.register_hook(HookPoint.POST_INDEX_BUILD.value, lambda **ctx: print(f"Indexed {ctx['chunks']} chunks"))
-```
+**История упрощения**: первоначальная версия содержала HookPoint enum с 7 вариантами и broadcast infrastructure (~200 строк в двух файлах). Аудит показал что ни один hook не вызывался внутри пакета — premature abstraction удалён аналогично observability модулю. Публичный контракт сохранён через minimal PluginRegistry + no-op emit_hook stubs.
 
 
 ## Две системы конфигурации + bridge (v0.12+)

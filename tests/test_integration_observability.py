@@ -1,4 +1,4 @@
-"""Интеграционный тест: observability ↔ metrics единый цикл (post-YAGNI)."""
+"""Интеграционный тест: observability ↔ metrics единый цикл (post-YAGNI simplification)."""
 
 from wiki_core.metrics import get_metrics, reset_metrics
 from wiki_core.observability import trace_operation
@@ -9,7 +9,6 @@ def test_trace_operation_integrates_with_metrics():
     reset_metrics()
 
     with trace_operation("integration_test", query="demo"):
-        # Внутри scope можно напрямую работать с метриками
         get_metrics().increment("search_calls")
 
     assert get_metrics().get_counter("integration_test_calls") == 1

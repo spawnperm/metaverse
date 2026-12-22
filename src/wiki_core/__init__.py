@@ -33,10 +33,10 @@ __all__ = [
     "Finding",
     # Health
     "HealthReport",
-    "HookPoint",
     "IndexError_",
     # Metrics
     "MetricsRegistry",
+    "PluginInfo",
     "PluginRegistry",
     "RecordParseError",
     "RetroIssue",
@@ -103,7 +103,7 @@ from .health import Check, HealthReport, check_all
 from .index import BM25Index, build_index, chunk_markdown, search
 from .metrics import MetricsRegistry, get_metrics, reset_metrics
 from .models import Chunk, Finding, SolutionRecord, Status
-from .plugins import HookPoint, PluginRegistry, emit_hook, get_plugin_registry
+from .plugins import PluginInfo, PluginRegistry, emit_hook, get_plugin_registry
 from .retro import RetroIssue, RetroReport, analyze_solutions, parse_record
 from .security import SECRET_RULES, ScanResult, SecretHit, SecretScanner, safe_scan_tree, scan_tree
 from .versioning import (
