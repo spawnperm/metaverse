@@ -158,6 +158,11 @@ crontab -e
 0 9 * * 1 python3 ~/UnslothWiki/retro.py >> ~/UnslothWiki/.index/retro.log 2>&1
 ```
 
+### Производительность и бенчмарки
+Detailed performance metrics, regression gates and optimization history: [docs/performance.md](docs/performance.md)
+
+Key results: BM25 search ~1.6ms, catalog parse cached 0.002ms (258x speedup), secret scan optimized 2.5x via prefix pre-filter.
+
 ## Troubleshooting
 Частые проблемы и решения: [docs/guides/troubleshooting.md](docs/guides/troubleshooting.md)
 

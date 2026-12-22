@@ -2,6 +2,21 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.10.8] — 2026-12-22 (Performance Optimization + Documentation)
+
+### Added
+- **docs/performance.md**: comprehensive benchmark documentation covering BM25 operations, agent catalog LRU cache (258x speedup), security scanner optimization (2.5x via prefix pre-filter + early-exit), plugin system overhead analysis, profiling methodology and reproduction commands
+- README section linking to performance docs with key metrics summary
+
+### Fixed  
+- Security scanner _PREFIX_HINTS case sensitivity bug caught by contract test (uppercase vs lowercase comparison missed AWS keys)
+- Ruff I001 import sorting + formatting after perf optimization commit
+
+### Performance Highlights
+- Secret scan: 41.7ms → 16.5ms (2.5x) via prefix pre-filter eliminating 137K unnecessary regex calls
+- Agent catalog: 258x cached speedup maintained as regression gate
+- All optimizations protected by CI regression tests preventing future degradation
+
 ## [0.10.7] — 2026-12-22 (Plugin System Foundation)
 
 ### Added  
@@ -192,6 +207,21 @@ Release workflow independently succeeded creating v0.10.1/v0.10.2/v0.10.3 with a
 - CI test-job: pytest по testpaths вместо только tests/ — навыки гоняются в матрице 3.10/3.12/3.13.
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
+
+## [0.10.8] — 2026-12-22 (Performance Optimization + Documentation)
+
+### Added
+- **docs/performance.md**: comprehensive benchmark documentation covering BM25 operations, agent catalog LRU cache (258x speedup), security scanner optimization (2.5x via prefix pre-filter + early-exit), plugin system overhead analysis, profiling methodology and reproduction commands
+- README section linking to performance docs with key metrics summary
+
+### Fixed  
+- Security scanner _PREFIX_HINTS case sensitivity bug caught by contract test (uppercase vs lowercase comparison missed AWS keys)
+- Ruff I001 import sorting + formatting after perf optimization commit
+
+### Performance Highlights
+- Secret scan: 41.7ms → 16.5ms (2.5x) via prefix pre-filter eliminating 137K unnecessary regex calls
+- Agent catalog: 258x cached speedup maintained as regression gate
+- All optimizations protected by CI regression tests preventing future degradation
 
 ## [0.10.7] — 2026-12-22 (Plugin System Foundation)
 
