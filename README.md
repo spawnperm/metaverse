@@ -79,3 +79,22 @@ crontab -e
 ## Связанные проекты
 - [Unsloth Studio](https://github.com/unslothai/unsloth) — локальная студия fine-tuning
 - [RouterAI](https://routerai.ru) — OpenAI-compatible роутер (600+ моделей)
+
+## Синхронизация с этой студией
+
+Если вы используете этот репозиторий как источник для своей установки Unsloth Studio:
+
+```bash
+# Клонировать или pull最新ую версию
+git clone https://github.com/spawnperm/metaverse.git
+cd metaverse
+
+# Запустить установщик (копирует skills + wiki + configs)
+./scripts/install.sh
+
+# Или мигрировать существующую wiki без перезаписи локальных изменений
+python3 scripts/migrate_wiki.py ./wiki ~/UnslothWiki --dry-run  # посмотреть что изменится
+python3 scripts/migrate_wiki.py ./wiki ~/UnslothWiki           # выполнить слияние
+```
+
+После обновления перестройте индекс: `python3 ~/UnslothWiki/build_index.py`
