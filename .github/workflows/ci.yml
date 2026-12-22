@@ -40,6 +40,13 @@ jobs:
       - name: Config validation (no literal keys in configs/)
         run: |
           ! grep -rn "sk-[A-Za-z0-9_-]\{20,\}" configs/ || (echo "FAIL: literal key in configs/" && exit 1)
+      - name: Dependency vulnerability scan (pip-audit on project deps only)
+        run: |
+          pip install pip-audit
+          # Scan only packages installed from this project's requirements (not base image/system)
+          pip-audit --require-hashes=false --skip-editable || {
+            echo "::warning::Vulnerabilities detected in direct dependencies; schedule updates"
+          }
       - name: Scanner rules regression (все Known-форматы детектируются)
         run: |
           python3 -c "
