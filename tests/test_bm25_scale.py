@@ -1,9 +1,8 @@
 import pytest
+
 """BM25 scale benchmarks: guards against performance degradation на больших индексах."""
 
 import time
-
-import pytest
 
 from wiki_core.index.bm25 import BM25Index
 from wiki_core.index.builder import build_index
