@@ -1,3 +1,26 @@
+## [0.12.0] - 2026-12-22
+
+### Добавлено
+- **API contracts module** (`wiki_core.schemas`): pydantic v2 schemas для CLI и конфигурации
+  - `WikiIndexRequest`, `SearchQuery`, `HealthCheckResponse` с field validators
+  - `ConfigSchema.from_env()` с поддержкой WIKI_* prefix и JSON для nested models
+  - Интеграция в `cli/index.py`: валидация аргументов до выполнения
+- **Performance benchmarks**: pytest-benchmark интеграция для BM25 index/search
+  - Regression gate в CI: search mean < 10ms threshold
+  - Benchmark artifacts upload в GitHub Actions
+- **Accessible dashboard generator** (`scripts/generate_dashboard.py`):
+  - WCAG 2.1 AA compliant HTML output
+  - Semantic markup, aria attributes, skip-link, keyboard navigation
+  - Print stylesheet, responsive design mobile-first
+- **Documentation**: `docs/api-schemas.md` полное описание контрактов
+
+### Изменено
+- `pyproject.toml`: добавлена зависимость `pydantic>=2.0`; dev extras включают `pytest-benchmark>=4.0`
+- CI workflow: новый job `benchmarks` с regression check и artifact uploads
+
+### Исправлено
+- Pydantic v2 compatibility: `model_fields` вместо deprecated `__fields__`
+- Schema tests: исправлен from_env для v2 FieldInfo.annotation вместо outer_type_
 ## [0.11.1] — 2026-12-22 (Release Gate Stabilization + Security Scanning)
 
 ### Fixed

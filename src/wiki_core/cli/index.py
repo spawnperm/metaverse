@@ -9,11 +9,20 @@ from ..index.builder import build_index
 
 
 def main() -> int:
+    from wiki_core.schemas import WikiIndexRequest, IndexMode
     parser = argparse.ArgumentParser(prog="wiki-index", description="Построить BM25-индекс wiki")
     parser.add_argument("wiki_root", nargs="?", default=str(Path.home() / "UnslothWiki"))
     parser.add_argument("--index-path", type=Path, default=None)
+    parser.add_argument("--max-workers", type=int, default=4, help="1..16")
+    parser.add_argument("--mode", choices=[m.value for m in IndexMode], default="full")
     args = parser.parse_args()
-    index = build_index(Path(args.wiki_root), args.index_path)
+    # Валидация контракта через pydantic-схему (итерация API-contracts v0.12)
+    try:
+        req = WikiIndexRequest(root=args.wiki_root, mode=args.mode, max_workers=args.max_workers)
+    except Exception as e:
+        print(f"CONTRACT ERROR: {e}")
+        return 2
+    index = build_index(Path(req.root), args.index_path)
     print(f"OK: {len(index.chunks)} chunks indexed")
     return 0
 
