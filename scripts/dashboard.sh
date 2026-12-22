@@ -33,6 +33,10 @@ payload = {
     "agents_total": len(agents),
     "agents_active": sum(1 for a in agents if a["active"]),
     "metrics": get_metrics().snapshot().to_dict(),
+            "benchmark_trend": __import__("subprocess").run(
+                ["python3", str(Path(__file__).parent / "benchmarks" / "record_history.py"), "--trend"],
+                capture_output=True, text=True, timeout=10
+            ).stdout.strip() if Path(__file__).parent.joinpath("benchmarks", "record_history.py").exists() else "unavailable",
 }
 print(json.dumps(payload, ensure_ascii=False, indent=2))
 JSONPY
