@@ -135,6 +135,9 @@ crontab -e
 0 9 * * 1 python3 ~/UnslothWiki/retro.py >> ~/UnslothWiki/.index/retro.log 2>&1
 ```
 
+## Troubleshooting
+Частые проблемы и решения: [docs/guides/troubleshooting.md](docs/guides/troubleshooting.md)
+
 ## Принципы
 
 - **Documents-first**: спецификация прежде кода; ADR для значимых решений.

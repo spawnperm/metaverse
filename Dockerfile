@@ -1,16 +1,19 @@
-# Воспроизводимое окружение wiki-core для CI и локального запуска
+# wiki-core v0.10: воспроизводимое окружение для CI и локального запуска
 FROM python:3.12-slim
 
 WORKDIR /app
 
-# Системные зависимости минимальны (только для mermaid-kroki не нужны — всё через HTTP)
 COPY pyproject.toml README.md ./
 COPY src/ src/
-RUN pip install --no-cache-dir -e ".[dev]"
+COPY scripts/ scripts/
+RUN pip install --no-cache-dir -e ".[dev]" 2>/dev/null || pip install --no-cache-dir -e .
 
-# Непривилегированный пользователь (contour 11: Secure)
+# Непривилегированный пользователь (contour Secure из 11 контуров)
 RUN useradd -m -u 1000 agent && chown -R agent:agent /app
 USER agent
 
-# По умолчанию — ретроспектива; переопределяется command в docker run
+# Health-check по умолчанию; переопределяется command
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python3 -m wiki_core.cli.health --json | python3 -c "import json,sys; exit(0 if json.load(sys.stdin)['healthy'] else 1)"
+
 CMD ["python3", "-m", "wiki_core.cli.retro"]

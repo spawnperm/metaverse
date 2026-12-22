@@ -1,84 +1,92 @@
-# API wiki-core (публичный контракт v0.2.0)
+# API wiki-core (публичный контракт v0.10.x)
 
-Контракт стабилен в пределах мажорной версии. Изменения сигнатур = breaking change = новая мажорная версия.
+Контракт стабилен в пределах мажорной версии. Изменения сигнатур = breaking change = новая мажорная версия + запись в CHANGELOG + ADR. Публичный API определён через `wiki_core.__all__` (42 символа); contract-тесты (`tests/test_public_api.py`) падают при дрейфе.
 
 ## Модуль `wiki_core.models`
 | Класс/Enum | Поля | Контракт |
 |---|---|---|
-| `Status` (Enum) | VERIFIED/HYPOTHESIS/REFUTED/DRAFT | Значения — строки для сериализации; не переименовывать без депркейшн-периода |
-| `SolutionRecord` (frozen dataclass) | number:int, title:str, status:Status, recorded:date, tags:tuple, body:str, source:str, path:Path\|None | Frozen → нельзя мутировать после создания; новый файл = новая запись |
-| `Chunk` | doc_id:str, file:str, header:str, text:str | Идентификатор чанка детерминирован: `{file}#{index}` |
-| `Finding` | agent:str, source_file:str, kind:str, snippet:str | dedup_key() — md5[:12] от lowercase snippet |
+| `Status` (Enum) | VERIFIED/HYPOTHESIS/REFUTED/DRAFT | Значения — строки для сериализации |
+| `SolutionRecord` (frozen) | number, title, status, recorded, tags, body, source, path | Frozen; age_days property; to_frontmatter() |
+| `Chunk` | doc_id, file, header, text | id детерминирован: `{file}#{index}` |
+| `Finding` | agent, source_file, kind, snippet | dedup_key() = md5[:12] lowercase |
+
+## Модуль `wiki_core.exceptions`
+`WikiCoreError` → `IndexError_`(path,hint), `RecordParseError`(path,missing), `ConfigValidationError`(path,reason), `SecretFoundError`(hits_count,critical_count), `AgentUnavailableError`(agent,available). Каждое исключение несёт структурированные поля.
 
 ## Модуль `wiki_core.index`
 ```python
-BM25Index(k1=1.5, b=0.75)          # конструктор с дефолтами алгоритма BM25
-  .add(chunk: Chunk) -> None        # инкрементальное добавление
-  .search(query: str, top=5) -> list[tuple[Chunk, float]]   # сортировка по убыванию score; score > 0 только
-  .save(path: Path)                 # JSON-персистентность
-  BM25Index.load(path)              # обратно из JSON
-
-build_index(wiki_root: Path, index_path: Path|None=None) -> BM25Index
-search(query: str, top=5, index_path: Path|None=None) -> list[tuple[Chunk,float]]  # FileNotFoundError если индекса нет
-chunk_markdown(text: str) -> list[tuple[str,str]]   # разбивка по секциям "## "
+BM25Index(k1=1.5, b=0.75)
+  .add(chunk) / .search(query, top=5) -> list[(Chunk, float)]  # score>0 only
+  .save(path) / BM25Index.load(path)   # JSON round-trip
+build_index(wiki_root, index_path=None) -> BM25Index   # полный rebuild
+search(query, top=5, index_path=None)                 # FileNotFoundError если нет индекса
+chunk_markdown(text) -> list[(header, body)]          # разбивка по "## "
+incremental_build(wiki, ...) -> (BM25Index, changed)  # mtime-based delta
+needs_full_rebuild(wiki, manifest_path) -> bool       # quick check
 ```
+**Производительность (benchmark)**: 1200 chunks build 24ms, load 4ms, search ~2ms; catalog parse cached 0.002ms (233x vs cold).
 
-## Модуль `wiki_core.ingest`
+## Модуль `wiki_core.agents`
 ```python
-AGENT_SESSION_DIRS: dict[str,str]    # реестр агентов → пути сессий (расширяемый)
-extract_findings(text: str) -> list[Finding]     # чистая функция, без I/O
-scan_sessions(agent="all", max_files=20) -> list[Finding]   # дедуплицированные находки
-```
-
-## Модуль `wiki_core.retro`
-```python
-parse_record(path: Path) -> SolutionRecord|None   # None если формат не распознан
-analyze_solutions(dir: Path, today: date|None=None) -> RetroReport
-RetroReport.ok -> bool                            # True если issues пусты
-RetroIssue(kind, record, detail)                  # kind: hypothesis|refuted_no_replacement|stale_verified
+parse_catalog(path) -> AgentCatalog        # LRU кэш keyed by (path,mtime), maxsize=8
+AgentCatalog.by_name(name)                 # exact + fuzzy match
+  .active_agents() / .by_provider(p) / .summary_table()
+validate_catalog_links(catalog) -> problems  # offline: format/owner/prefix/dupes
+check_repo_availability(url, timeout=5)    # online GitHub API, opt-in
+find_relevant_solutions(agent, query, wiki_root, top)  # agents↔wiki BM25 bridge
 ```
 
 ## Модуль `wiki_core.security`
 ```python
-scan_tree(root: Path, extra_rules=None, skip_dirs=None) -> ScanResult
-ScanResult.clean -> bool                # нет hits вообще
-ScanResult.critical_count -> int        # только critical-severity
-SecretHit(rule, severity, file, line_no, preview)   # preview маскирован (_mask)
-SECRET_RULES: list[(name, Pattern, severity)]       # severity: critical|high|medium
+scan_tree(root) -> ScanResult            # 16 правил, SKIP_DIRS, маскировка
+safe_scan_tree(root, timeout=2)          # ReDoS protection + strict allowlist
+SECRET_RULES: list[(name, Pattern, severity)]  # github/openai/anthropic/aws/gcp/stripe/slack/discord/jwt/credential-uri/private-key/bearer/generic
 ```
 
-## CLI (entry points)
+## Модуль `wiki_core.health`
+```python
+check_all(wiki_root?, configs_dir?) -> HealthReport
+HealthReport.healthy / .warnings / .render()
+Check(name, ok, detail, severity)         # checks: package/api-key/agents/wiki/configs/agents-catalog
+```
+
+## Модуль `wiki_core.retro`
+```python
+parse_record(path) -> SolutionRecord|None
+analyze_solutions(dir, today?) -> RetroReport
+RetroIssue kinds: hypothesis | refuted_no_replacement | stale_verified (>180d)
+```
+
+## Модуль `wiki_core.metrics`
+```python
+MetricsRegistry(): thread-safe counters + durations (memory bound 100)
+  .increment(name, amt) / .record_duration(name, ms) / .snapshot()
+get_metrics() -> singleton               # интегрирован в search() (search_calls counter)
+reset_metrics()                          # для тестов
+MetricSnapshot.to_dict()                 # avg/total durations serialization
+```
+
+## Модуль `wiki_core.versioning`
+```python
+Version(major, minor, patch, prerelease)  # frozen, comparison operators
+parse_version(s) / get_version()          # ValueError на невалидный semver
+is_compatible(v1, v2)                     # major match + stable/prerelease rules
+check_api_stability(old, new) -> StabilityReport
+```
+
+## CLI entry points
 | Команда | Аргументы | Exit codes |
 |---|---|---|
-| `wiki-index [wiki_root] [--index-path P]` | root default ~/UnslothWiki | 0 всегда |
-| `wiki-search QUERY [--top N] [--index-path P]` | | 0 ок / 1 индекс отсутствует |
-| `wiki-import [--agent X\|all] [--drafts-dir P] [--max-files N]` | | 0 |
-| `wiki-retro [solutions_dir] [--save-report P]` | | 0 чисто / 1 есть проблемы |
+| `wiki-index [root] [--index-path P]` | | 0 |
+| `wiki-search QUERY [--top N] [--json]` | | 0 / 1 нет индекса |
+| `wiki-import [--agent X\|all] [--max-files N]` | | 0 / 2 unknown agent |
+| `wiki-retro [dir] [--save-report P] [--quiet]` | | 0 чисто / 1 проблемы |
+| `wiki-health [--wiki-root P] [--configs P] [--json]` | | 0 healthy / 1 degraded |
+| `wiki-agents {list\|info NAME\|validate\|active} [--json]` | | 0 / 1 not found |
+| `assistant-agent` | REPL assistant_agent | 0 |
 
-
-## Модуль `wiki_core.exceptions` (v0.4.0 prep)
-| Класс | Поля | Наследование |
-|---|---|---|
-| `WikiCoreError` | — | базовый |
-| `IndexError_` | path:str, hint:str | WikiCoreError |
-| `RecordParseError` | path:str, missing:list[str] | WikiCoreError |
-| `ConfigValidationError` | path:str, reason:str | WikiCoreError |
-| `SecretFoundError` | hits_count:int, critical_count:int | WikiCoreError |
-| `AgentUnavailableError` | agent:str, available:list[str] | WikiCoreError |
-
-Контракт: каждое исключение несёт структурированные поля для диагностики без парсинга сообщения.
-
-## Модуль `wiki_core.logging_setup`
-```python
-get_logger(name="wiki_core") -> Logger       # именованный логгер
-setup_logging(level=None, json_format=False)  # настройка root logger; уровень из WIKI_LOG_LEVEL
-log_operation(logger, operation, **context)   # структурированный лог операции
-```
-Контракт: logs → stderr; данные/результаты → stdout (не ломают пайпы).
-
-## Модуль `wiki_core.cli.colors`
-```python
-c(code, text) -> str          # ANSI обёртка respecting NO_COLOR/FORCE_COLOR/TTY
-OK/WARN/CRIT/INFO/DIM/BOLD    # семантические функции (lambda t: c(code, t))
-```
-Контракт: при NO_COLOR=1 (любой код) все функции возвращают текст без escape-последовательностей.
+## Скрипты
+- `scripts/dashboard.sh [--json]` — объединённый отчёт health+agents+metrics
+- `scripts/sync_agent_configs.sh [--dry-run] [--agent NAME]` — синхронизация конфигов
+- `scripts/generate_catalog_viewer.py` — автономный HTML viewer
+- `scripts/install.sh` — установка пакета+skills+wiki+configs+cron+pre-commit

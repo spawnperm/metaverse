@@ -2,6 +2,20 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.10.0] — 2026-12-22
+
+### Добавлено
+- **docs/api.md полностью переписан** под текущий контракт: все модули (models/exceptions/index+incremental/agents/security/health/retro/metrics/versioning), CLI entry points таблица с exit codes, scripts инвентарь, benchmark метрики (1200 chunks: build 24ms/load 4ms/search 2ms).
+- **Dockerfile refresh**: новые paths (scripts/), HEALTHCHECK instruction с wiki-health --json exit code, non-root user сохранён.
+- **Release workflow** (`.github/workflows/release.yml`): автоматические GitHub Releases при пуше тегов v*; build → twine check → pytest gate → release с generated notes.
+- **Scheduled CI**: nightly полный прогон (cron 0 3 * * 0) для early detection регрессий между коммитами.
+- **BM25 scale regression tests** (`test_bm25_scale.py`, 4): build <2s / load <500ms / search <10ms на 1000+ chunks; index size <1MB memory bound. Замерено: build 24ms, load 4ms, search 2ms — запас 80x+ от порогов.
+- **Troubleshooting guide** (`docs/guides/troubleshooting.md`): 12 частых проблем с диагностикой и решениями (PEP 668, индекс не найден, rate limits, sandbox HOME резолв, test timeouts).
+
+### Изменено
+- docs/api.md теперь содержит полный inventory всех публичных API включая metrics/find_relevant_solutions/incremental_build/dashboard
+- Версия bumped до стабильного 0.10.0
+
 ## [0.9.0] — 2026-12-22
 
 ### Добавлено
@@ -67,6 +81,20 @@
 - CI test-job: pytest по testpaths вместо только tests/ — навыки гоняются в матрице 3.10/3.12/3.13.
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
+
+## [0.10.0] — 2026-12-22
+
+### Добавлено
+- **docs/api.md полностью переписан** под текущий контракт: все модули (models/exceptions/index+incremental/agents/security/health/retro/metrics/versioning), CLI entry points таблица с exit codes, scripts инвентарь, benchmark метрики (1200 chunks: build 24ms/load 4ms/search 2ms).
+- **Dockerfile refresh**: новые paths (scripts/), HEALTHCHECK instruction с wiki-health --json exit code, non-root user сохранён.
+- **Release workflow** (`.github/workflows/release.yml`): автоматические GitHub Releases при пуше тегов v*; build → twine check → pytest gate → release с generated notes.
+- **Scheduled CI**: nightly полный прогон (cron 0 3 * * 0) для early detection регрессий между коммитами.
+- **BM25 scale regression tests** (`test_bm25_scale.py`, 4): build <2s / load <500ms / search <10ms на 1000+ chunks; index size <1MB memory bound. Замерено: build 24ms, load 4ms, search 2ms — запас 80x+ от порогов.
+- **Troubleshooting guide** (`docs/guides/troubleshooting.md`): 12 частых проблем с диагностикой и решениями (PEP 668, индекс не найден, rate limits, sandbox HOME резолв, test timeouts).
+
+### Изменено
+- docs/api.md теперь содержит полный inventory всех публичных API включая metrics/find_relevant_solutions/incremental_build/dashboard
+- Версия bumped до стабильного 0.10.0
 
 ## [0.9.0] — 2026-12-22
 
