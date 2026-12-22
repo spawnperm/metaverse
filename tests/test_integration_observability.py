@@ -1,51 +1,29 @@
-"""Интеграционный тест: observability + metrics + plugins единый цикл."""
+"""Интеграционный тест: observability ↔ metrics единый цикл (post-YAGNI)."""
 
 from wiki_core.metrics import get_metrics, reset_metrics
-from wiki_core.observability import (
-    HealthSignal,
-    SignalType,
-    emit_signal,
-    register_listener,
-    trace_operation,
-)
-from wiki_core.observability.signals import _listeners
+from wiki_core.observability import trace_operation
 
 
-def test_traced_search_increments_metrics_and_emits_signals():
-    """Полный цикл: traced operation → metric counter → signal broadcast."""
+def test_trace_operation_integrates_with_metrics():
+    """trace_operation инкрементирует metrics counter — единственная реальная интеграция."""
     reset_metrics()
-    signals_received = []
 
-    def listener(sig):
-        signals_received.append(sig.type)
+    with trace_operation("integration_test", query="demo"):
+        # Внутри scope можно напрямую работать с метриками
+        get_metrics().increment("search_calls")
 
-    register_listener(listener)
-
-    try:
-        with trace_operation("integration_test", query="demo"):
-            get_metrics().increment("search_calls")
-            emit_signal(
-                HealthSignal(type=SignalType.SEARCH_EXECUTED, timestamp=0.0, payload={"q": "demo"})
-            )
-
-        assert get_metrics().get_counter("search_calls") == 1
-        assert SignalType.SEARCH_EXECUTED in signals_received
-    finally:
-        _listeners.clear()
-        reset_metrics()
+    assert get_metrics().get_counter("integration_test_calls") == 1
+    assert get_metrics().get_counter("search_calls") == 1
+    reset_metrics()
 
 
-def test_trace_nesting_with_plugin_hooks():
-    """Вложенные traces имитируют plugin hook execution hierarchy."""
-    with trace_operation("agent_task") as root:
-        with trace_operation("plugin_hook_pre") as pre:
-            with trace_operation("core_logic") as core:
-                pass
-            with trace_operation("plugin_hook_post") as post:
-                pass
+def test_multiple_tracked_operations_accumulate():
+    """Несколько операций каждого типа накапливают счётчики корректно."""
+    reset_metrics()
 
-        # Root должен видеть всех детей hierarchically
-        child_names = {c.operation for c in root.children}
-        assert "plugin_hook_pre" in child_names
-        pre_children = next(c for c in root.children if c.operation == "plugin_hook_pre")
-        assert any(c.operation == "core_logic" for c in pre_children.children)
+    for _ in range(5):
+        with trace_operation("batch_op"):
+            pass
+
+    assert get_metrics().get_counter("batch_op_calls") == 5
+    reset_metrics()
