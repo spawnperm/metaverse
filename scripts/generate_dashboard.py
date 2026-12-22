@@ -11,6 +11,7 @@
 
 Usage: python scripts/generate_dashboard.py --output docs/dashboard.html
 """
+
 import argparse
 from datetime import datetime
 from pathlib import Path
@@ -111,58 +112,66 @@ Wiki-Core v{version} · Сгенерировано {timestamp} · WCAG 2.1 AA co
 </html>
 """
 
+
 def generate(output_path: str = "docs/dashboard.html"):
     """Generate accessible dashboard with current metrics."""
     # Mock data for demonstration; in real use these come from wiki_core modules
     version = "0.12.0-dev"
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-    
+
     chunks_count = 1247
     files_count = 89
     avg_size_kb = 4.2
     build_time_ms = 342
-    
+
     health_data = [
         ("BM25 индекс", "ok", f"{chunks_count} чанков проиндексировано"),
         ("Security scanner", "ok", "0 критических уязвимостей"),
         ("Config validation", "ok", "Все env переменные валидны"),
         ("Agent catalog", "degraded", "2 агента без capabilities"),
     ]
-    
+
     agents_data = [
         ("assistant-agent", "Primary assistant", "code, search, index"),
         ("wiki-health", "Health monitor", "diagnostics, metrics"),
         ("retro-analyzer", "Quality analysis", "patterns, suggestions"),
     ]
-    
+
     test_pass_rate = 98.5
     coverage_pct = 87.3
     lint_errors = 0
     security_warnings = 1
-    
+
     health_rows = "\n".join(
-        f'<tr><td>{name}</td><td><span style="color:var({"--success" if status=="ok" else "--warn"})">{status.upper()}</span></td><td>{details}</td></tr>'
+        f'<tr><td>{name}</td><td><span style="color:var({"--success" if status == "ok" else "--warn"})">{status.upper()}</span></td><td>{details}</td></tr>'
         for name, status, details in health_data
     )
-    
+
     agent_rows = "\n".join(
-        f'<tr><td>{name}</td><td>{role}</td><td>{caps}</td></tr>'
+        f"<tr><td>{name}</td><td>{role}</td><td>{caps}</td></tr>"
         for name, role, caps in agents_data
     )
-    
+
     html = HTML_TEMPLATE.format(
-        version=version, timestamp=timestamp,
-        chunks_count=chunks_count, files_count=files_count,
-        avg_size_kb=avg_size_kb, build_time_ms=build_time_ms,
-        health_rows=health_rows, agents_count=len(agents_data),
-        agent_rows=agent_rows, test_pass_rate=test_pass_rate,
-        coverage_pct=coverage_pct, lint_errors=lint_errors,
-        security_warnings=security_warnings
+        version=version,
+        timestamp=timestamp,
+        chunks_count=chunks_count,
+        files_count=files_count,
+        avg_size_kb=avg_size_kb,
+        build_time_ms=build_time_ms,
+        health_rows=health_rows,
+        agents_count=len(agents_data),
+        agent_rows=agent_rows,
+        test_pass_rate=test_pass_rate,
+        coverage_pct=coverage_pct,
+        lint_errors=lint_errors,
+        security_warnings=security_warnings,
     )
-    
+
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     Path(output_path).write_text(html, encoding="utf-8")
     print(f"Dashboard generated: {output_path}")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
