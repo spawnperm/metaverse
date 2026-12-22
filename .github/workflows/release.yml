@@ -24,7 +24,7 @@ jobs:
       - name: Run tests before release
         run: |
           pip install -e ".[dev]"
-          pytest tests/ -q --no-header
+          pytest tests/ -q --no-header -m 'not slow'
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

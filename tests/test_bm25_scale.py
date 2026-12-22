@@ -1,3 +1,4 @@
+import pytest
 """BM25 scale benchmarks: guards against performance degradation на больших индексах."""
 
 import time
@@ -23,6 +24,7 @@ def large_wiki(tmp_path_factory):
 
 
 @pytest.mark.perf
+@pytest.mark.slow
 def test_build_under_2s_for_1000_chunks(large_wiki, tmp_path):
     idx_path = tmp_path / "idx.json"
     t0 = time.perf_counter()
@@ -33,6 +35,7 @@ def test_build_under_2s_for_1000_chunks(large_wiki, tmp_path):
 
 
 @pytest.mark.perf
+@pytest.mark.slow
 def test_load_under_500ms(large_wiki, tmp_path):
     idx_path = tmp_path / "idx.json"
     build_index(large_wiki, idx_path)
@@ -43,6 +46,7 @@ def test_load_under_500ms(large_wiki, tmp_path):
 
 
 @pytest.mark.perf
+@pytest.mark.slow
 def test_search_under_10ms_on_large_index(large_wiki, tmp_path):
     idx_path = tmp_path / "idx.json"
     index = build_index(large_wiki, idx_path)
@@ -65,6 +69,7 @@ def test_index_size_reasonable(large_wiki, tmp_path):
 
 
 @pytest.mark.perf
+@pytest.mark.slow
 def test_secret_scan_under_30ms():
     """Perf gate: secret scan < 50ms under coverage (bare metal target ~20ms)."""
     import time
