@@ -478,11 +478,14 @@ class TestCLIRetroCoverageGaps:
         )
 
         captured = StringIO()
-        with patch("sys.stdout", captured), patch.object(os.sys, "argv", ["wiki-retro", str(sol_dir), "--json"]):
-                try:
-                    cli_retro.main()
-                except SystemExit:
-                    pass
+        with (
+            patch("sys.stdout", captured),
+            patch.object(os.sys, "argv", ["wiki-retro", str(sol_dir), "--json"]),
+        ):
+            try:
+                cli_retro.main()
+            except SystemExit:
+                pass
 
         output = captured.getvalue().strip()
         if output:
@@ -505,11 +508,14 @@ class TestCLIRetroCoverageGaps:
         )
 
         captured = StringIO()
-        with patch("sys.stdout", captured), patch.object(os.sys, "argv", ["wiki-retro", str(sol_dir)]):
-                try:
-                    cli_retro.main()
-                except SystemExit:
-                    pass
+        with (
+            patch("sys.stdout", captured),
+            patch.object(os.sys, "argv", ["wiki-retro", str(sol_dir)]),
+        ):
+            try:
+                cli_retro.main()
+            except SystemExit:
+                pass
 
         output = captured.getvalue()
         # Either shows success message or has no issues to report
