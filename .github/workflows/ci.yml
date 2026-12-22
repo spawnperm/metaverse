@@ -21,7 +21,7 @@ jobs:
           pytest tests/test_bm25_benchmark.py --benchmark-only --benchmark-json=bench.json -q
           python3 scripts/check_benchmark.py
       - name: Upload benchmark artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: benchmark-results
           path: bench.json
@@ -102,7 +102,7 @@ jobs:
       - name: NO_COLOR compliance smoke
         run: |
           NO_COLOR=1 python3 -m wiki_core.cli.health --wiki-root ./wiki --configs ./configs >/dev/null; echo "NO_COLOR ok"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: coverage-py${{ matrix.python-version }}
           path: coverage.xml
@@ -182,7 +182,7 @@ jobs:
       - run: pip install build twine
       - run: python3 -m build
       - run: twine check dist/*
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: dist, path: dist/}
 
   benchmark:
