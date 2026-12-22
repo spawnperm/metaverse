@@ -65,6 +65,7 @@ __all__ = [
     "get_agent",
     "get_metrics",
     "get_plugin_registry",
+    "WikiConfig", "load_config", "get_config",
     "get_version",
     "is_compatible",
     "parse_catalog",
