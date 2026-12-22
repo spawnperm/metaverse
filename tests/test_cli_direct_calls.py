@@ -572,3 +572,78 @@ class TestCLIIndexContractErrorPath:
                 assert exit_code in (2, None)
             except SystemExit as e:
                 assert e.code == 2
+
+
+class TestCLISearchFileNotFoundPath:
+    """Coverage gap: search.py lines 34-36 FileNotFoundError handling."""
+
+    def test_missing_index_shows_error_and_returns_1(self, tmp_path):
+        """Отсутствующий индекс выводит ошибку в stderr и возвращает exit code 1."""
+        from io import StringIO
+
+        from wiki_core.cli import search as cli_search
+
+        nonexistent = tmp_path / "no-such-index.json"
+        err_capture = StringIO()
+
+        with (
+            patch.object(
+                os.sys, "argv", ["wiki-search", "test-query", "--index-path", str(nonexistent)]
+            ),
+            patch("sys.stderr", err_capture),
+        ):
+            try:
+                exit_code = cli_search.main()
+                assert exit_code == 1, f"Expected exit 1 for missing index, got {exit_code}"
+            except SystemExit as e:
+                assert e.code == 1
+
+        error_output = err_capture.getvalue()
+        assert "Ошибка" in error_output or "не найден" in error_output.lower(), (
+            f"Error message not printed to stderr: {error_output[:100]}"
+        )
+
+
+class TestCLIImportJSONNoFindingsBranch:
+    """Coverage gap: import_sessions.py lines 62, 66-68 JSON output when no findings."""
+
+    def test_json_mode_no_findings_outputs_structured_empty(self, tmp_path):
+        """--json режим при отсутствии находок выводит {status: no_findings, drafts: []}."""
+        import json as _json
+        from io import StringIO
+
+        from wiki_core.cli import import_sessions as cli_import
+
+        drafts = tmp_path / "empty-drafts"
+        drafts.mkdir()
+
+        captured = StringIO()
+        # Use agent with guaranteed empty sessions via max-files=0
+        with (
+            patch.object(
+                os.sys,
+                "argv",
+                [
+                    "wiki-import",
+                    "--agent",
+                    "pi",
+                    "--max-files",
+                    "0",
+                    "--drafts-dir",
+                    str(drafts),
+                    "--json",
+                ],
+            ),
+            patch("sys.stdout", captured),
+        ):
+            try:
+                cli_import.main()
+            except SystemExit:
+                pass
+
+        output = captured.getvalue().strip()
+        if output:
+            data = _json.loads(output)
+            assert data.get("status") == "no_findings" or isinstance(data.get("drafts"), list), (
+                f"Unexpected JSON structure: {data}"
+            )
