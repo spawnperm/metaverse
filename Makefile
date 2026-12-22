@@ -64,3 +64,21 @@ dashboard:                ## Объединённый отчёт: health + agent
 
 viewer:                   ## Генерация HTML viewer каталога
 	$(PY) scripts/generate_catalog_viewer.py --output docs/agents-viewer.html
+
+index-json:                 ## Построить индекс + JSON output (для CI/scripts)
+	$(PY) -m wiki_core.cli.index $(HOME)/UnslothWiki --json
+
+search-json Q=$(query):     ## Поиск + JSON: make search-json Q="запрос"
+	$(PY) -m wiki_core.cli.search "$(Q)" --json --top 5
+
+retro-json:                 ## Ретроспектива + JSON отчёт
+	$(PY) -m wiki_core.cli.retro $(HOME)/UnslothWiki/solutions --json
+
+import-json:                ## Импорт сессий + JSON summary
+	$(PY) -m wiki_core.cli.import_sessions --agent all --json
+
+health-json:                ## Health check + JSON (machine-readable monitoring)
+	$(PY) -m wiki_core.cli.health --wiki-root $(HOME)/UnslothWiki --json
+
+agents-json:                ## Каталог агентов + JSON
+	$(PY) -m wiki_core.cli.agents list --json
