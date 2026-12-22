@@ -19,22 +19,7 @@ jobs:
       - name: BM25 benchmarks (regression gate)
         run: |
           pytest tests/test_bm25_benchmark.py --benchmark-only --benchmark-json=bench.json -q
-          python3 -c "
-import json
-data = json.load(open('bench.json'))
-benchmarks = data.get('benchmarks', [])
-if not benchmarks: 
-    print('No benchmark results'); exit(1)
-# Проверяем что search не медленнее 10ms (ground truth из локального прогона: 3.5us mean)
-for b in benchmarks:
-    name = b.get('name','')
-    stats = b.get('stats',{})
-    mean_us = stats.get('mean', 0) * 1e6  # convert s to us
-    if 'search' in name and mean_us > 10000:
-        print(f'REGRESSION: {name} mean={mean_us:.0f}us > 10ms threshold')
-        exit(1)
-print(f'Benchmarks OK: {len(benchmarks)} tests passed regression check')
-"
+          python3 scripts/check_benchmark.py
       - name: Upload benchmark artifacts
         uses: actions/upload-artifact@v4
         with:

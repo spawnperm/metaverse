@@ -110,3 +110,26 @@ reg = get_plugin_registry()
 reg.register(PluginInfo(name="my-indexer", version="1.0", description="Custom BM25 params"))
 reg.register_hook(HookPoint.POST_INDEX_BUILD.value, lambda **ctx: print(f"Indexed {ctx['chunks']} chunks"))
 ```
+
+
+## Две системы конфигурации + bridge (v0.12+)
+
+Проект содержит **два параллельных config-механизма** с разным назначением:
+
+| Система | Модуль | Стиль | Env-префикс | Назначение |
+|---------|--------|-------|-------------|------------|
+| `WikiConfig` | `wiki_core.config.settings` | dataclasses + рекурсивный env override | `WIKICORE_` | Runtime настройки ядра (BM25 top_k, scan timeout, health thresholds) |
+| `ConfigSchema` | `wiki_core.schemas.config` | Pydantic v2 + field validators | `WIKI_` | API-контракты входных данных (валидация запросов/ответов CLI) |
+
+### Bridge: `ConfigSchema.unified()`
+Единая точка для кода которому нужны guarantees обеих систем:
+```python
+from wiki_core.schemas.config import ConfigSchema
+cfg = ConfigSchema.unified()   # scanner.timeout_sec из WikiConfig, bm25 defaults явные
+```
+Разрешение приоритетов: значения Pydantic-полейhave приоритет; отсутствующие берутся из WikiConfig defaults. Валидация проходит через обе системы одновременно.
+
+### Правило выбора
+- **Runtime tuning / env overrides** → `WikiConfig` через `get_config()`
+- **Валидация внешних данных / CLI contracts** → `ConfigSchema` (+ `from_env()` для WIKI_-переменных)
+- **Кросс-системная согласованность** → `ConfigSchema.unified()`
