@@ -164,3 +164,15 @@ AgentCatalogEntry(name, capabilities, status)
 - `builder.search()` инкрементирует metrics counter AND может быть обёрнут в trace_operation (import established; full wrapping deferred)
 - Plugin system can register_listener() on HealthSignal stream для custom monitoring integrations
 - TraceContext nesting supports hierarchical operation tracking without external dependencies
+
+
+### JSON Schema контракт каталога агентов (v0.12.3+)
+`schemas/agents-catalog.schema.json` формально описывает структуру сводной таблицы каталога:
+- `repo_url`: strict pattern `https://github.com/<owner>/agent-*` (конвенция именовання enforced)
+- `version`: semver pattern с опциональным prerelease суффиксом
+- `status`: enum ["Активен", "Не активен", "Архивирован"]
+- Все 6 обязательных полей без additionalProperties
+
+Валидация выполняется в трёх местах: unit-тест (`test_catalog_schema.py`, 4 теста включая negative cases),
+CI job agents-catalog-validation (шаг Schema validation), и опционально локально через
+`python3 -c "...validate(payload, schema)"`. Изменение формата каталога без обновления схемы уронит CI.

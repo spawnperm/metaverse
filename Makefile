@@ -8,7 +8,7 @@ install:            ## Установка пакета с dev-зависимос
 	$(PIP) install -e ".[dev]"
 
 test:               ## Все тесты с покрытием
-	$(PY) -m pytest tests/ -v --cov=wiki_core --cov-report=term-missing --cov-fail-under=65
+	$(PY) -m pytest tests/ -v --cov=wiki_core --cov-report=term-missing --cov-fail-under=75
 
 test-fast:          ## Быстрый прогон без покрытия
 	$(PY) -m pytest tests/ -x -q

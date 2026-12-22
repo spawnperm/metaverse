@@ -94,11 +94,11 @@ jobs:
             echo "::warning::Tests failed with retry; running without perf markers"
             pytest -v --cov=wiki_core --cov-report=xml --cov-report=term -m "not perf"
           }
-      - name: Coverage gate (70% floor — v0.12 schemas+benchmarks подняли покрытие)
+      - name: Coverage gate (75% floor — CLI tests + fuzz добавили покрытие)
         run: |
           COV=$(python3 -c "import xml.etree.ElementTree as ET; t=ET.parse('coverage.xml'); print(float(t.getroot().get('line-rate'))*100)")
           echo "Coverage: ${COV}%"
-          python3 -c "import sys; sys.exit(0 if ${COV} >= 70 else 1)" || { echo "FAIL: coverage below 70%"; exit 1; }
+          python3 -c "import sys; sys.exit(0 if ${COV} >= 75 else 1)" || { echo "FAIL: coverage below 75%"; exit 1; }
       - name: NO_COLOR compliance smoke
         run: |
           NO_COLOR=1 python3 -m wiki_core.cli.health --wiki-root ./wiki --configs ./configs >/dev/null; echo "NO_COLOR ok"
@@ -142,6 +142,22 @@ jobs:
           if problems:
               print('FAIL:'); [print(f'  - {p}') for p in problems]; exit(1)
           print(f'OK: {len(catalog.agents)} agents, all links valid')
+          "
+      - name: Catalog JSON Schema validation
+        run: |
+          python3 -c "
+          import json
+          from pathlib import Path
+          from jsonschema import validate
+          from wiki_core.agents.catalog import parse_catalog
+          schema = json.loads(Path('schemas/agents-catalog.schema.json').read_text())
+          catalog = parse_catalog(Path('docs/agents-catalog.md'))
+          payload = {'agents': [
+              {'name': a.name, 'repo_url': a.repo_url, 'version': a.version,
+               'provider': a.provider, 'status': a.status, 'purpose': a.purpose[:200]}
+              for a in catalog.agents]}
+          validate(payload, schema)
+          print(f'OK: {len(payload[\"agents\"])} agents validated against schema')
           "
       - name: Config sync dry-run
         run: bash scripts/sync_agent_configs.sh --dry-run
