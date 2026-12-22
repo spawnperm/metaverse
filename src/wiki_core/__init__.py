@@ -52,6 +52,7 @@ __all__ = [
     "Status",
     # Versioning
     "Version",
+    "WikiConfig",
     # Exceptions
     "WikiCoreError",
     "analyze_solutions",
@@ -63,11 +64,12 @@ __all__ = [
     "emit_hook",
     "find_relevant_solutions",
     "get_agent",
+    "get_config",
     "get_metrics",
     "get_plugin_registry",
-    "WikiConfig", "load_config", "get_config",
     "get_version",
     "is_compatible",
+    "load_config",
     "parse_catalog",
     "parse_record",
     "parse_version",
@@ -88,6 +90,7 @@ from .agents import (
     parse_catalog,
     validate_catalog_links,
 )
+from .config import WikiConfig, get_config, load_config
 from .exceptions import (
     AgentUnavailableError,
     ConfigValidationError,
@@ -101,7 +104,6 @@ from .index import BM25Index, build_index, chunk_markdown, search
 from .metrics import MetricsRegistry, get_metrics, reset_metrics
 from .models import Chunk, Finding, SolutionRecord, Status
 from .plugins import HookPoint, PluginRegistry, emit_hook, get_plugin_registry
-from .config import WikiConfig, load_config, get_config
 from .retro import RetroIssue, RetroReport, analyze_solutions, parse_record
 from .security import SECRET_RULES, ScanResult, SecretHit, SecretScanner, safe_scan_tree, scan_tree
 from .versioning import (

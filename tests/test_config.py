@@ -1,7 +1,6 @@
 """Тесты конфигурационного модуля."""
-import os
 
-from wiki_core.config import WikiConfig, load_config, get_config
+from wiki_core.config import WikiConfig, get_config, load_config
 from wiki_core.config.settings import IndexSettings, SecuritySettings
 
 

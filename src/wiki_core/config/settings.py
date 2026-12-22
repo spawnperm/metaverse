@@ -6,17 +6,18 @@ Design principles:
 - Validation at load time, not at usage time (fail-fast)
 - Defaults sensible for development; production should set explicit values
 """
+
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field, fields
-from pathlib import Path
 from typing import Any
 
 
 @dataclass
 class IndexSettings:
     """BM25 index configuration."""
+
     default_top_k: int = 5
     max_chunk_size: int = 4096
     tokenizer_min_length: int = 2
@@ -24,17 +25,21 @@ class IndexSettings:
     cache_maxsize: int = 8
 
 
-@dataclass  
+@dataclass
 class SecuritySettings:
     """Secret scanner configuration."""
+
     scan_timeout_seconds: int = 2
     allowlist_markers: tuple[str, ...] = ("example", "test", "демо", "sample", "noqa")
-    skip_dirs: frozenset[str] = field(default_factory=lambda: frozenset({".git", "node_modules", "__pycache__"}))
+    skip_dirs: frozenset[str] = field(
+        default_factory=lambda: frozenset({".git", "node_modules", "__pycache__"})
+    )
 
 
 @dataclass
 class HealthSettings:
     """Health check thresholds."""
+
     coverage_floor_percent: float = 55.0
     stale_record_days: int = 180
     min_active_agents: int = 3
@@ -43,6 +48,7 @@ class HealthSettings:
 @dataclass
 class AgentsSettings:
     """Agent catalog configuration."""
+
     catalog_path: str = "docs/agents-catalog.md"
     online_check_enabled: bool = False
     request_timeout_seconds: int = 5
@@ -51,11 +57,12 @@ class AgentsSettings:
 @dataclass
 class WikiConfig:
     """Root configuration object aggregating all subsystem settings."""
+
     index: IndexSettings = field(default_factory=IndexSettings)
     security: SecuritySettings = field(default_factory=SecuritySettings)
     health: HealthSettings = field(default_factory=HealthSettings)
     agents: AgentsSettings = field(default_factory=AgentsSettings)
-    
+
     def validate(self) -> list[str]:
         """Returns list of validation errors (empty = valid)."""
         errors = []
@@ -107,7 +114,6 @@ def load_config(validate: bool = True) -> WikiConfig:
 
 def get_config() -> WikiConfig:
     """Return loaded config or auto-load with defaults."""
-    global _global_config
     if _global_config is None:
         return load_config(validate=False)
     return _global_config
