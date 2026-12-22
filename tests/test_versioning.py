@@ -1,4 +1,5 @@
 """Тесты модуля версионирования."""
+
 import pytest
 
 from wiki_core.versioning import (
@@ -13,7 +14,7 @@ from wiki_core.versioning import (
 def test_parse_valid_semver():
     v = parse_version("1.2.3")
     assert v.major == 1 and v.minor == 2 and v.patch == 3 and v.prerelease is None
-    
+
     v2 = parse_version("0.5.0-dev")
     assert v2.prerelease == "dev"
     assert not v2.is_stable
@@ -30,6 +31,7 @@ def test_parse_invalid_raises():
 
 def test_get_version_matches_package():
     import wiki_core
+
     v = get_version()
     assert str(v) == wiki_core.__version__
 
@@ -38,7 +40,7 @@ def test_comparison_operators():
     v1 = Version(1, 0, 0)
     v2 = Version(1, 1, 0)
     v3 = Version(2, 0, 0)
-    
+
     assert v1 < v2
     assert v2 < v3
     assert v1 <= v1  # noqa: PLR0124 — testing reflexivity of <= operator

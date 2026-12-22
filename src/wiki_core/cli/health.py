@@ -1,4 +1,5 @@
 """CLI: проверка здоровья экосистемы. wiki-health [--wiki-root P] [--configs P] [--json]"""
+
 from __future__ import annotations
 
 import argparse
@@ -9,7 +10,9 @@ from ..health.checker import check_all
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="wiki-health", description="Health-check экосистемы metaverse")
+    parser = argparse.ArgumentParser(
+        prog="wiki-health", description="Health-check экосистемы metaverse"
+    )
     parser.add_argument("--wiki-root", type=Path, default=None)
     parser.add_argument("--configs", type=Path, default=None)
     parser.add_argument("--json", action="store_true", help="машинно-читаемый вывод")
@@ -18,9 +21,14 @@ def main() -> int:
     report = check_all(args.wiki_root, args.configs)
 
     if args.json:
-        payload = {"healthy": report.healthy, "warnings": report.warnings,
-                   "checks": [{"name": c.name, "ok": c.ok, "severity": c.severity, "detail": c.detail}
-                              for c in report.checks]}
+        payload = {
+            "healthy": report.healthy,
+            "warnings": report.warnings,
+            "checks": [
+                {"name": c.name, "ok": c.ok, "severity": c.severity, "detail": c.detail}
+                for c in report.checks
+            ],
+        }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(report.render())

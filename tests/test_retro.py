@@ -1,4 +1,5 @@
 """Тесты ретроспективы: парсинг записей и обнаружение проблем."""
+
 from datetime import date
 
 from wiki_core.models import Status
@@ -8,7 +9,9 @@ from wiki_core.retro.analyzer import analyze_solutions, parse_record
 def _write_record(dirpath, number, title, status, rec_date, tags="a, b"):
     (dirpath / f"{number:03d}-{title[:10]}.md").write_text(
         f"# Решение {number}: {title}\nДата: {rec_date.isoformat()} · Статус: {status} · Теги: {tags}\n\n"
-        f"**Проблема**: test\n**Решение**: test\n", encoding="utf-8")
+        f"**Проблема**: test\n**Решение**: test\n",
+        encoding="utf-8",
+    )
 
 
 def test_parse_record(tmp_path):

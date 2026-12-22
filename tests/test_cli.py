@@ -1,4 +1,5 @@
 """Интеграционные тесты CLI: полный цикл index→search→retro."""
+
 import json
 import subprocess
 import sys
@@ -7,8 +8,9 @@ import pytest
 
 
 def _run(module_args, cwd=None):
-    return subprocess.run([sys.executable, "-m"] + module_args,
-                          capture_output=True, text=True, cwd=cwd)
+    return subprocess.run(
+        [sys.executable, "-m"] + module_args, capture_output=True, text=True, cwd=cwd
+    )
 
 
 @pytest.fixture
@@ -17,9 +19,12 @@ def wiki_tree(tmp_path):
     sol = tmp_path / "solutions"
     sol.mkdir()
     from datetime import date as _d
+
     (sol / "001-test.md").write_text(
         f"# Решение 001: Тестовая запись\nДата: {_d.today().isoformat()} · Статус: проверено · Теги: test\n\n"
-        "**Проблема**: тестовая проблема\n**Решение**: тестовое решение Kroki\n", encoding="utf-8")
+        "**Проблема**: тестовая проблема\n**Решение**: тестовое решение Kroki\n",
+        encoding="utf-8",
+    )
     return tmp_path
 
 
@@ -57,8 +62,9 @@ def test_retro_clean_directory_exit_0(wiki_tree):
 
 def test_retro_hypothesis_exit_1(wiki_tree):
     (wiki_tree / "solutions" / "002-hyp.md").write_text(
-        f"# Решение 002: Гипотеза\nДата: {__import__(chr(100)+chr(97)+chr(116)+chr(101)+chr(116)+chr(105)+chr(109)+chr(101)).date.today().isoformat()} · Статус: гипотеза · Теги: x\n\n**Проблема**: p\n",
-        encoding="utf-8")
+        f"# Решение 002: Гипотеза\nДата: {__import__(chr(100) + chr(97) + chr(116) + chr(101) + chr(116) + chr(105) + chr(109) + chr(101)).date.today().isoformat()} · Статус: гипотеза · Теги: x\n\n**Проблема**: p\n",
+        encoding="utf-8",
+    )
     r = _run(["wiki_core.cli.retro", str(wiki_tree / "solutions")])
     assert r.returncode == 1
     assert "ГИПОТЕЗА" in r.stdout or "hypothesis" in r.stdout.lower()

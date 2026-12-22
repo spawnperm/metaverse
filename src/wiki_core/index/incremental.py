@@ -10,6 +10,7 @@
 Trade-off: +память на manifest (~1KB на 1000 файлов), -время rebuild пропорционально
 количеству ИЗМЕНЁННЫХ файлов вместо всех.
 """
+
 from __future__ import annotations
 
 import json
@@ -24,6 +25,7 @@ from .builder import chunk_markdown, iter_markdown
 @dataclass
 class IndexManifest:
     """Метаданные для инкрементальной пересборки."""
+
     file_mtimes: dict[str, float] = field(default_factory=dict)  # path → mtime
     index_version: int = 1  # для миграций формата manifest в будущем
 
@@ -45,7 +47,7 @@ class IndexManifest:
 
 def _needs_rebuild(path: Path, manifest: IndexManifest, root: Path | None = None) -> bool:
     """Файл требует переиндексации если: новый, изменён, или отсутствует в manifest.
-    
+
     Ключи manifest всегда относительные к root (или absolute fallback).
     """
     if root is not None:
@@ -55,7 +57,7 @@ def _needs_rebuild(path: Path, manifest: IndexManifest, root: Path | None = None
             rel = str(path)  # fallback для файлов вне root
     else:
         rel = str(path)
-    
+
     if rel not in manifest.file_mtimes:
         return True  # новый файл
     try:
@@ -65,8 +67,9 @@ def _needs_rebuild(path: Path, manifest: IndexManifest, root: Path | None = None
         return True  # ошибка чтения → безопасный rebuild
 
 
-def incremental_build(wiki_root: Path, index_path: Path | None = None,
-                      manifest_path: Path | None = None) -> tuple[BM25Index, list[str]]:
+def incremental_build(
+    wiki_root: Path, index_path: Path | None = None, manifest_path: Path | None = None
+) -> tuple[BM25Index, list[str]]:
     """Инкрементально строит индекс. Возвращает (index, changed_files).
 
     changed_files: список относительных путей файлов которые были переиндексированы

@@ -1,4 +1,5 @@
 """Тесты CLI wiki-agents + LRU-кэш каталога."""
+
 import json
 import subprocess
 import sys
@@ -8,8 +9,9 @@ import pytest
 
 
 def _run(*args):
-    return subprocess.run([sys.executable, "-m", "wiki_core.cli.agents", *args],
-                          capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, "-m", "wiki_core.cli.agents", *args], capture_output=True, text=True
+    )
 
 
 @pytest.fixture
@@ -29,6 +31,7 @@ def catalog_file(tmp_path):
 def test_cache_returns_same_object_on_repeated_calls():
     """LRU-кэш: повторный вызов с тем же mtime возвращает тот же объект."""
     from wiki_core.agents.catalog import parse_catalog
+
     path = Path("docs/agents-catalog.md")
     if not path.exists():
         pytest.skip("real catalog not available")
@@ -42,24 +45,31 @@ def test_cache_invalidates_on_file_change(tmp_path):
     import time
 
     from wiki_core.agents.catalog import parse_catalog
+
     f = tmp_path / "cat.md"
-    f.write_text("""## Сводная таблица
+    f.write_text(
+        """## Сводная таблица
 
 | Агент | Репозиторий | Версия | Provieder | Статус | Назначение |
 |-------|-------------|--------|-----------|--------|------------|
 | **One** | [o](https://github.com/spawnperm/agent-one) | 1.0 | X | ✅ Активен | d |
-""", encoding="utf-8")
+""",
+        encoding="utf-8",
+    )
     c1 = parse_catalog(f)
     assert len(c1.agents) == 1
 
     time.sleep(0.01)
-    f.write_text("""## Сводная таблица
+    f.write_text(
+        """## Сводная таблица
 
 | Агент | Репозиторий | Версия | Provieder | Статус | Назначение |
 |-------|-------------|--------|-----------|--------|------------|
 | **One** | [o](https://github.com/spawnperm/agent-one) | 1.0 | X | ✅ Активен | d |
 | **Two** | [t](https://github.com/spawnperm/agent-two) | 2.0 | Y | ✅ Активен | e |
-""", encoding="utf-8")
+""",
+        encoding="utf-8",
+    )
     c2 = parse_catalog(f)
     assert len(c2.agents) == 2  # кэш инвалидирован, новый файл распарсен
 
@@ -104,7 +114,10 @@ def test_cli_missing_catalog_graceful(tmp_path, monkeypatch):
     # Эмулируем через monkeypatch пути
     r = _run("list")
     # Реальный каталог существует в repo так что это integration sanity check
-    assert r.returncode in (0, 1)  # не crash (traceback would give != 0/1 typically with stderr containing Traceback)
+    assert r.returncode in (
+        0,
+        1,
+    )  # не crash (traceback would give != 0/1 typically with stderr containing Traceback)
     assert "Traceback" not in r.stderr
 
 
@@ -117,11 +130,17 @@ def test_dashboard_script_exists_and_executable():
 def test_dashboard_json_mode_structure():
     """--json режим выдаёт валидный JSON с ожидаемыми ключами."""
     import subprocess
-    r = subprocess.run([str(Path(__file__).parent.parent / "scripts" / "dashboard.sh"), "--json"],
-                       capture_output=True, text=True, cwd=str(Path(__file__).parent.parent))
+
+    r = subprocess.run(
+        [str(Path(__file__).parent.parent / "scripts" / "dashboard.sh"), "--json"],
+        capture_output=True,
+        text=True,
+        cwd=str(Path(__file__).parent.parent),
+    )
     # Скрипт может частично работать без wiki — проверяем что JSON хотя бы парсится или ошибка понятна
     if r.returncode == 0 and r.stdout.strip():
         import json
+
         data = json.loads(r.stdout)
         assert "healthy" in data or "checks" in data or "agents_total" in data
     else:

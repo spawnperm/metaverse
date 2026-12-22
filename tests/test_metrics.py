@@ -1,4 +1,5 @@
 """Тесты модуля метрик."""
+
 from wiki_core.metrics import MetricsRegistry, get_metrics, reset_metrics
 
 
@@ -53,8 +54,10 @@ def test_search_increments_metrics():
     from pathlib import Path
 
     from wiki_core.index.builder import build_index, search
+
     reset_metrics()
     import tempfile
+
     with tempfile.TemporaryDirectory() as td:
         wiki = Path(td)
         (wiki / "a.md").write_text("# T\n## S\ntext content here", encoding="utf-8")

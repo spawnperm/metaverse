@@ -1,4 +1,5 @@
 """BM25-индекс: чистая реализация без side-effects (легко тестировать)."""
+
 from __future__ import annotations
 
 import json
@@ -40,7 +41,11 @@ class BM25Index:
                 continue
             idf = math.log(1 + (n - self.df.get(term, 0) + 0.5) / (self.df.get(term, 0) + 0.5))
             for doc_i, tf in self.postings[term]:
-                dl = len(self._token_cache[doc_i]) if doc_i < len(self._token_cache) else len(self.chunks[doc_i].tokens())
+                dl = (
+                    len(self._token_cache[doc_i])
+                    if doc_i < len(self._token_cache)
+                    else len(self.chunks[doc_i].tokens())
+                )
                 denom = tf + self.k1 * (1 - self.b + self.b * dl / max(self.avgdl, 1))
                 scores[doc_i] += idf * tf * (self.k1 + 1) / denom
         ranked = sorted(range(len(self.chunks)), key=lambda i: -scores[i])[:top]
@@ -50,8 +55,10 @@ class BM25Index:
         payload = {
             "chunks": [vars(c) for c in self.chunks],
             "postings": {k: v for k, v in self.postings.items()},
-            "df": dict(self.df), "avgdl": self.avgdl,
-            "k1": self.k1, "b": self.b,
+            "df": dict(self.df),
+            "avgdl": self.avgdl,
+            "k1": self.k1,
+            "b": self.b,
         }
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, ensure_ascii=False))
@@ -69,4 +76,5 @@ class BM25Index:
 
 def _tokenize_query(query: str) -> list[str]:
     from .tokenizer import tokenize
+
     return tokenize(query)

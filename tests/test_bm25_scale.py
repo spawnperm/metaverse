@@ -1,4 +1,5 @@
 """BM25 scale benchmarks: guards against performance degradation на больших индексах."""
+
 import time
 
 import pytest
@@ -15,7 +16,8 @@ def large_wiki(tmp_path_factory):
         d = td / f"doc{i:03d}"
         d.mkdir()
         content = f"# Doc {i}\n" + "\n".join(
-            f"## Section {j}\ntext about topic {i} keyword{j % 7} content here" for j in range(5))
+            f"## Section {j}\ntext about topic {i} keyword{j % 7} content here" for j in range(5)
+        )
         (d / "content.md").write_text(content, encoding="utf-8")
     return td
 

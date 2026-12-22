@@ -7,6 +7,7 @@
     m.record_duration("index_build_ms", 42.5)
     print(m.snapshot())
 """
+
 from __future__ import annotations
 
 import threading
@@ -17,6 +18,7 @@ from dataclasses import dataclass
 @dataclass
 class MetricSnapshot:
     """Снимок состояния метрик для сериализации/отчётов."""
+
     counters: dict[str, int]
     durations: dict[str, list[float]]
     timestamps: dict[str, float]
@@ -24,7 +26,7 @@ class MetricSnapshot:
     def to_dict(self) -> dict:
         return {
             "counters": dict(self.counters),
-            "avg_durations": {k: sum(v)/len(v) if v else 0 for k, v in self.durations.items()},
+            "avg_durations": {k: sum(v) / len(v) if v else 0 for k, v in self.durations.items()},
             "total_durations": {k: sum(v) for k, v in self.durations.items()},
         }
 

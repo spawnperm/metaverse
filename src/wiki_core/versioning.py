@@ -6,6 +6,7 @@
 - is_compatible(other) → bool (совместимы ли две версии по semver rules)
 - check_api_stability(old_ver, new_ver) → StabilityReport
 """
+
 from __future__ import annotations
 
 import re
@@ -19,6 +20,7 @@ _SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z0-9.]+))?$")
 @dataclass(frozen=True)
 class Version:
     """Semver-версия с поддержку prerelease суффиксов."""
+
     major: int
     minor: int
     patch: int
@@ -33,8 +35,12 @@ class Version:
         return f"{base}-{self.prerelease}" if self.prerelease else base
 
     def __lt__(self, other: Version) -> bool:
-        return (self.major, self.minor, self.patch, self.prerelease or "") < \
-               (other.major, other.minor, other.patch, other.prerelease or "")
+        return (self.major, self.minor, self.patch, self.prerelease or "") < (
+            other.major,
+            other.minor,
+            other.patch,
+            other.prerelease or "",
+        )
 
     def __le__(self, other: Version) -> bool:
         return self == other or self < other
@@ -61,7 +67,7 @@ def get_version() -> Version:
 
 def is_compatible(v1: Version, v2: Version) -> bool:
     """Совместимость по правилам semver: одинаковый major + v2 >= v1 (minor/patch могут расти).
-    
+
     Prerelease версии считаются НЕсовместимыми со стабильными (даже при том же major.minor.patch).
     """
     if v1.major != v2.major:
@@ -79,6 +85,7 @@ def is_compatible(v1: Version, v2: Version) -> bool:
 @dataclass
 class StabilityReport:
     """Результат проверки стабильности API между двумя версиями."""
+
     old: Version
     new: Version
     breaking: list[str]  # список potential breaking changes
@@ -89,7 +96,9 @@ class StabilityReport:
         return self.compatible and not self.breaking
 
     def render(self) -> str:
-        status = "SAFE" if self.is_safe_upgrade else ("COMPATIBLE" if self.compatible else "BREAKING")
+        status = (
+            "SAFE" if self.is_safe_upgrade else ("COMPATIBLE" if self.compatible else "BREAKING")
+        )
         lines = [f"=== API Stability: {self.old} → {self.new} [{status}] ==="]
         if self.breaking:
             lines.append("Potential breaking changes:")
@@ -108,20 +117,22 @@ def check_api_stability(old_str: str, new_str: str) -> StabilityReport:
     - Удаление/переименование публичных функций/классов (поgrep contract tests);
     - Изменение default parameters;
     - Новый обязательный аргумент.
-    
+
     Для MVP: базовая проверка major/minor + placeholder для глубокого анализа.
     """
     old = parse_version(old_str)
     new = parse_version(new_str)
-    
+
     breaking: list[str] = []
-    
+
     if old.major != new.major:
-        breaking.append(f"Major version bump ({old.major}→{new.major}): возможны несовместимые изменения контракта")
-    
+        breaking.append(
+            f"Major version bump ({old.major}→{new.major}): возможны несовместимые изменения контракта"
+        )
+
     # Placeholder: здесь можно добавить AST-diff публичных сигнатур
     # Пока фиксируем только semantic level
-    
+
     compatible = is_compatible(old, new) and not breaking
-    
+
     return StabilityReport(old=old, new=new, breaking=breaking, compatible=compatible)

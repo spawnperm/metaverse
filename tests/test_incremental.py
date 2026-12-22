@@ -1,4 +1,5 @@
 """Тесты инкрементальной индексации."""
+
 import time
 
 from wiki_core.index.incremental import IndexManifest, incremental_build, needs_full_rebuild

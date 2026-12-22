@@ -1,4 +1,5 @@
 """Perf regression тесты каталога: Guards against cache/parser degradation."""
+
 import time
 from pathlib import Path
 
@@ -31,6 +32,7 @@ def test_cold_parse_under_10ms(catalog_path):
     """Cold parse (новый mtime) должен быть < 10ms даже для большого каталога."""
     # Инвалидируем кэш через touch (меняет mtime)
     import os
+
     os.utime(catalog_path, None)
     t0 = time.perf_counter()
     parse_catalog(catalog_path)
@@ -41,6 +43,7 @@ def test_cold_parse_under_10ms(catalog_path):
 def test_cache_capacity_bounded():
     """LRU кэш ограничен maxsize=8 (не растёт бесконечно при многих путях)."""
     from wiki_core.agents.catalog import _parse_catalog_cached
+
     # Проверяем что cache_info доступен и имеет bounded maxsize
     info = _parse_catalog_cached.cache_info()
     assert info.maxsize == 8, f"Кэш не ограничен: maxsize={info.maxsize}"

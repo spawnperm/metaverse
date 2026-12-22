@@ -38,7 +38,7 @@ def test_check_api_key_set(monkeypatch):
 
 def test_check_configs_detects_literal_key(tmp_path):
     cfg = tmp_path / "bad.json"
-    cfg.write_text('{"apiKey": "sk-' + "x"*30 + '"}', encoding="utf-8")
+    cfg.write_text('{"apiKey": "sk-' + "x" * 30 + '"}', encoding="utf-8")
     c = check_configs(tmp_path)
     assert not c.ok
     assert c.severity == "critical"

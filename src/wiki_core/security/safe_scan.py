@@ -8,6 +8,7 @@
 - signal.alarm для жёсткого таймаута на каждый файл (только Unix; Windows fallback без таймаута);
 - ALLOWLIST_PATTERNS: контексты которые никогда не считаются секретами (docstrings, примеры, comments).
 """
+
 from __future__ import annotations
 
 import re
@@ -29,7 +30,10 @@ ALLOWLIST_PATTERNS = [
     re.compile(r"#\s*(?:example|пример|test|демо|sample)[:\s]", re.IGNORECASE),
     re.compile(r"# noqa: secret-scan", re.IGNORECASE),
     # Code/docstring блоки с ключевыми словами "пример"/"example" внутри
-    re.compile(r"(?:```|\"\"\"|''').*?(?:пример|example|demo).*?(?:sk-|ghp_|AKIA)", re.DOTALL | re.IGNORECASE),
+    re.compile(
+        r"(?:```|\"\"\"|''').*?(?:пример|example|demo).*?(?:sk-|ghp_|AKIA)",
+        re.DOTALL | re.IGNORECASE,
+    ),
 ]
 
 SCAN_TIMEOUT_SECONDS = 2  # максимум на файл
@@ -62,8 +66,10 @@ def _scan_file_safe(path: Path, timeout: int = SCAN_TIMEOUT_SECONDS) -> list[Sec
         for rule_name, pattern, severity in SECRET_RULES:
             # Таймаут через signal.alarm (Unix only; на Windows просто пропускаем)
             if hasattr(signal, "SIGALRM"):
+
                 def handler(signum, frame, _rn=rule_name):
                     raise RegexTimeoutError(f"regex {_rn} превысил {timeout}s")
+
                 old_handler = signal.signal(signal.SIGALRM, handler)
                 signal.alarm(timeout)
                 try:
@@ -73,17 +79,27 @@ def _scan_file_safe(path: Path, timeout: int = SCAN_TIMEOUT_SECONDS) -> list[Sec
                     signal.signal(signal.SIGALRM, old_handler)
 
                 if match:
-                    hits.append(SecretHit(
-                        rule=rule_name, severity=severity,
-                        file=str(path), line_no=i, preview=_mask(line.strip())
-                    ))
+                    hits.append(
+                        SecretHit(
+                            rule=rule_name,
+                            severity=severity,
+                            file=str(path),
+                            line_no=i,
+                            preview=_mask(line.strip()),
+                        )
+                    )
             else:
                 # Fallback без таймаута (Windows) — менее безопасно, но работает
                 if pattern.search(line):
-                    hits.append(SecretHit(
-                        rule=rule_name, severity=severity,
-                        file=str(path), line_no=i, preview=_mask(line.strip())
-                    ))
+                    hits.append(
+                        SecretHit(
+                            rule=rule_name,
+                            severity=severity,
+                            file=str(path),
+                            line_no=i,
+                            preview=_mask(line.strip()),
+                        )
+                    )
 
     return hits
 

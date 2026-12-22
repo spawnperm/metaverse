@@ -4,6 +4,7 @@
 предоставляет query API для поиска агентов по имени/focus/status.
 Используется skills'ами и health-check для uniform agent management.
 """
+
 from __future__ import annotations
 
 import re
@@ -15,6 +16,7 @@ from pathlib import Path
 @dataclass(frozen=True)
 class AgentInfo:
     """Одна запись агента из каталога."""
+
     name: str
     repo_url: str
     version: str
@@ -37,6 +39,7 @@ class AgentInfo:
 @dataclass
 class AgentCatalog:
     """Коллекция агентов с query методами."""
+
     agents: list[AgentInfo] = field(default_factory=list)
     source_path: str = ""
 
@@ -62,11 +65,15 @@ class AgentCatalog:
 
     def summary_table(self) -> str:
         """Markdown-таблица сводки (для вывода пользователю)."""
-        lines = ["| Агент | Repo | Версия | Провайдер | Статус |",
-                 "|-------|------|--------|-----------|--------|"]
+        lines = [
+            "| Агент | Repo | Версия | Провайдер | Статус |",
+            "|-------|------|--------|-----------|--------|",
+        ]
         for a in self.agents:
             status_mark = "✅" if a.is_active else "❌"
-            lines.append(f"| {a.name} | [{a.repo_name}]({a.repo_url}) | {a.version} | {a.provider} | {status_mark} {a.status} |")
+            lines.append(
+                f"| {a.name} | [{a.repo_name}]({a.repo_url}) | {a.version} | {a.provider} | {status_mark} {a.status} |"
+            )
         return "\n".join(lines)
 
 
@@ -125,22 +132,26 @@ def _do_parse_catalog(catalog_path: Path) -> AgentCatalog:
         # Статус может иметь emoji префикс
         status_clean = re.sub(r"[✅❌⚠️]\s*", "", cells[4]).strip()
 
-        catalog.agents.append(AgentInfo(
-            name=name_cell,
-            repo_url=repo_url,
-            version=cells[2],
-            provider=cells[3],
-            status=status_clean,
-            purpose=cells[5] if len(cells) > 5 else "",
-            focus=cells[5][:50] if len(cells) > 5 else "",
-        ))
+        catalog.agents.append(
+            AgentInfo(
+                name=name_cell,
+                repo_url=repo_url,
+                version=cells[2],
+                provider=cells[3],
+                status=status_clean,
+                purpose=cells[5] if len(cells) > 5 else "",
+                focus=cells[5][:50] if len(cells) > 5 else "",
+            )
+        )
 
     return catalog
 
 
 def get_agent(name: str, catalog_path: Path | None = None) -> AgentInfo | None:
-    """ Convenience: найти одного агента по имени. """
-    path = catalog_path or (Path(__file__).parent.parent.parent.parent / "docs" / "agents-catalog.md")
+    """Convenience: найти одного агента по имени."""
+    path = catalog_path or (
+        Path(__file__).parent.parent.parent.parent / "docs" / "agents-catalog.md"
+    )
     try:
         catalog = parse_catalog(path)
         return catalog.by_name(name)
@@ -208,8 +219,13 @@ def check_repo_availability(repo_url: str, timeout: int = 5) -> tuple[bool, str]
     owner, repo = parts
     api_url = f"https://api.github.com/repos/{owner}/{repo}"
 
-    req = urllib.request.Request(api_url, headers={"Accept": "application/vnd.github+json",
-                                                     "User-Agent": "wiki-core-agents-catalog/0.8"})
+    req = urllib.request.Request(
+        api_url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "wiki-core-agents-catalog/0.8",
+        },
+    )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             if resp.status == 200:
@@ -235,8 +251,9 @@ def check_all_repos(catalog: AgentCatalog, timeout: int = 5) -> dict[str, tuple[
     return results
 
 
-def find_relevant_solutions(agent_name: str, query: str,
-                            wiki_root: Path | None = None, top: int = 3) -> list[tuple[str, float]]:
+def find_relevant_solutions(
+    agent_name: str, query: str, wiki_root: Path | None = None, top: int = 3
+) -> list[tuple[str, float]]:
     """Интеграция agents↔wiki: находит релевантные решения БЗ для агента.
 
     Возвращает список (file::header, score) из BM25-индекса wiki.
@@ -248,6 +265,7 @@ def find_relevant_solutions(agent_name: str, query: str,
         return []
     try:
         from ..index.builder import search as wiki_search
+
         # Обогащем запрос именем агента для boost релевантности
         enhanced_query = f"{agent_name} {query}"
         return wiki_search(enhanced_query, top=top, index_path=index_path)

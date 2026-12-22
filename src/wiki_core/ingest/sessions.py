@@ -3,6 +3,7 @@
 Дизайн: чистые функции + инъекция зависимостей (пути, паттерны) —
 легко мокать в тестах, расширять новыми агентами без правки ядра.
 """
+
 from __future__ import annotations
 
 import glob
@@ -25,7 +26,10 @@ FINDING_PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"(?:решение|solution|fix|решил)[^\n]{10,200}", re.IGNORECASE), "решение"),
     (re.compile(r"(?:оказалось|found|обнаружил|выяснил)[^\n]{10,200}", re.IGNORECASE), "факт"),
     (re.compile(r"(?:работает|works|успешно|success)[^\n]{5,150}", re.IGNORECASE), "проверено"),
-    (re.compile(r"(?:не работает|fails|ошибк|error|failed)[^\n]{10,200}", re.IGNORECASE), "проблема"),
+    (
+        re.compile(r"(?:не работает|fails|ошибк|error|failed)[^\n]{10,200}", re.IGNORECASE),
+        "проблема",
+    ),
     (re.compile(r"(?:команда|command|curl|npm|pip|git)[^\n]{10,250}", re.IGNORECASE), "команда"),
 ]
 
@@ -40,7 +44,9 @@ def extract_findings(text: str) -> list[Finding]:
         for m in pattern.finditer(text):
             snippet = m.group(0).strip()
             if len(snippet) >= 15:
-                findings.append(Finding(agent="", source_file="", kind=kind, snippet=snippet[:MAX_SNIPPET]))
+                findings.append(
+                    Finding(agent="", source_file="", kind=kind, snippet=snippet[:MAX_SNIPPET])
+                )
     return findings
 
 

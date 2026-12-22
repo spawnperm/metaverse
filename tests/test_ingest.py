@@ -1,9 +1,12 @@
 """Тесты импорта сессий: извлечение находок, дедупликация."""
+
 from wiki_core.ingest.sessions import Finding, extract_findings
 
 
 def test_extract_finds_solution_pattern():
-    text = "x" * 50 + "\nРешение: использовать Kroki для рендеринга диаграмм без браузера\n" + "y" * 50
+    text = (
+        "x" * 50 + "\nРешение: использовать Kroki для рендеринга диаграмм без браузера\n" + "y" * 50
+    )
     findings = extract_findings(text)
     kinds = [f.kind for f in findings]
     assert "решение" in kinds

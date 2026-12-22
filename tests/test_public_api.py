@@ -22,7 +22,7 @@ def test_all_symbols_are_classes_functions_or_data():
     for name in wiki_core.__all__:
         obj = getattr(wiki_core, name)
         # Разрешаем: классы, callable, list/dict/tuple как константы данных
-        allowed = (type, ) if not callable(obj) else (object,)
+        allowed = (type,) if not callable(obj) else (object,)
         if not callable(obj) and not isinstance(obj, (list, dict, tuple, frozenset)):
             wrong_type.append((name, type(obj).__name__))
     assert not wrong_type, f"Не class/callable/data: {wrong_type}"
@@ -46,6 +46,7 @@ def test_star_import_works():
 
 def test_version_matches_package():
     from wiki_core.versioning import get_version
+
     v = get_version()
     assert str(v) == wiki_core.__version__
     assert v.is_stable  # стабильный релиз без prerelease суффикса

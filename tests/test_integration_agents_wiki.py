@@ -1,4 +1,5 @@
 """Интеграционные тесты: агенты ↔ wiki ↔ health-check единый цикл."""
+
 from pathlib import Path
 
 import pytest
@@ -15,7 +16,8 @@ def full_environment(tmp_path):
     (wiki / "solutions").mkdir(parents=True)
     (wiki / "solutions" / "001-test.md").write_text(
         "# Решение 001: Тест\nДата: 2026-12-22 · Статус: проверено · Теги: test\n\n**Проблема**: p\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
 
     # Agents catalog
     catalog_content = """## Сводная таблица
@@ -74,6 +76,7 @@ def test_agent_query_from_wiki_context(full_environment):
 
     # Эмулируем wiki query (как делал бы реальный агент)
     from wiki_core.index.builder import build_index, search
+
     idx_path = env["wiki"] / ".index" / "bm25.json"
     index = build_index(env["wiki"], idx_path)
     results = search("тест решение", index_path=idx_path, top=1)

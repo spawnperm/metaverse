@@ -1,4 +1,5 @@
 """Тесты токенизатора."""
+
 from wiki_core.index.tokenizer import tokenize
 
 

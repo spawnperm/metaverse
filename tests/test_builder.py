@@ -15,7 +15,8 @@ def test_build_index_from_tree(tmp_path):
     (tmp_path / "solutions").mkdir()
     (tmp_path / "solutions" / "001-test.md").write_text(
         "# Решение 001: Тест\nДата: 2026-01-01 · Статус: проверено\n\n## Проблема\nбыла проблема\n\n## Решение\nесть решение\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
     index_path = tmp_path / ".index" / "bm25.json"
     index = build_index(tmp_path, index_path)
     assert len(index.chunks) >= 2

@@ -3,6 +3,7 @@
 Стандартный подход: библиотека не вызывает logging.basicConfig() сама —
 это делает приложение (CLI). Здесь только фабрика конфигурации + хелперы.
 """
+
 from __future__ import annotations
 
 import logging

@@ -1,4 +1,5 @@
 """Сканер секретов: поиск literal ключей/токенов в файлах перед коммитом."""
+
 from __future__ import annotations
 
 import re
@@ -20,14 +21,34 @@ SECRET_RULES: list[tuple[str, re.Pattern, str]] = [
     ("stripe-secret", re.compile(r"[rs]k_live_[0-9a-zA-Z]{24,}"), "critical"),
     # --- Мессенджеры ---
     ("slack-token", re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"), "high"),
-    ("discord-token", re.compile(r"[MN][A-Za-z_d]{23,}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}"), "high"),
+    (
+        "discord-token",
+        re.compile(r"[MN][A-Za-z_d]{23,}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}"),
+        "high",
+    ),
     # --- Ключи и токены ---
-    ("private-key-block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"), "critical"),
-    ("jwt-token", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), "medium"),
-    ("generic-api-key", re.compile(r"(?:api[_-]?key|apikey)\s*[:=]\s*[\"'][A-Za-z0-9_\-]{20,}[\"']", re.IGNORECASE), "high"),
+    (
+        "private-key-block",
+        re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
+        "critical",
+    ),
+    (
+        "jwt-token",
+        re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
+        "medium",
+    ),
+    (
+        "generic-api-key",
+        re.compile(r"(?:api[_-]?key|apikey)\s*[:=]\s*[\"'][A-Za-z0-9_\-]{20,}[\"']", re.IGNORECASE),
+        "high",
+    ),
     ("bearer-literal", re.compile(r"[\"']Bearer\s+[A-Za-z0-9._\-]{20,}[\"']"), "medium"),
     # --- URI с creds ---
-    ("credential-uri", re.compile(r"[a-z]+://[^/:\s]+:[^/@\s]+@[a-z0-9.-]+", re.IGNORECASE), "high"),
+    (
+        "credential-uri",
+        re.compile(r"[a-z]+://[^/:\s]+:[^/@\s]+@[a-z0-9.-]+", re.IGNORECASE),
+        "high",
+    ),
 ]
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".index", ".venv", "venv"}
@@ -87,8 +108,15 @@ class SecretScanner:
         for i, line in enumerate(lines, 1):
             for rule_name, pattern, severity in self.rules:
                 if pattern.search(line):
-                    hits.append(SecretHit(rule=rule_name, severity=severity,
-                                          file=str(path), line_no=i, preview=_mask(line.strip())))
+                    hits.append(
+                        SecretHit(
+                            rule=rule_name,
+                            severity=severity,
+                            file=str(path),
+                            line_no=i,
+                            preview=_mask(line.strip()),
+                        )
+                    )
         return hits
 
     def scan_tree(self, root: Path) -> ScanResult:

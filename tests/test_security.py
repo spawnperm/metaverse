@@ -1,13 +1,19 @@
 """Тесты сканера секретов: все правила + маскировка + tree scan."""
+
 from wiki_core.security.scanner import SECRET_RULES, SecretScanner, scan_tree
 
 
 def _hit_for(line: str):
     scanner = SecretScanner()
     hits = []
+
     class FakePath:
-        def read_text(self, **kw): return line
-        def __truediv__(self, _): return self
+        def read_text(self, **kw):
+            return line
+
+        def __truediv__(self, _):
+            return self
+
     # Прямая проверка правил на строке
     for name, pattern, severity in SECRET_RULES:
         if pattern.search(line):
@@ -59,13 +65,14 @@ def test_scan_tree_finds_secret_in_file(tmp_path):
 def test_scan_tree_skips_git_dir(tmp_path):
     gitdir = tmp_path / ".git" / "hooks"
     gitdir.mkdir(parents=True)
-    (gitdir / "pre-commit").write_text("#!/bin\nexport X=ghp_" + "q"*36, encoding="utf-8")
+    (gitdir / "pre-commit").write_text("#!/bin\nexport X=ghp_" + "q" * 36, encoding="utf-8")
     result = scan_tree(tmp_path)
     assert result.clean  # .git пропускается
 
 
 def test_mask_redacts_secret():
     from wiki_core.security.scanner import _mask
+
     secret = "ghp_" + "a" * 36
     masked = _mask(f"token is {secret} end")
     # Маскировка скрывает сам секрет, оставляя только первые 6 символов

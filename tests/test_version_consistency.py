@@ -1,4 +1,5 @@
 """Контракт-тест: согласованность версии пакета, CHANGELOG и git tag."""
+
 import re
 
 
@@ -17,8 +18,9 @@ def test_package_version_matches_changelog_latest():
     # Убираем суффиксы типа "-prep" если есть
     latest_clean = re.sub(r"-prep$", "", latest_changelog)
 
-    assert pkg_version == latest_clean or pkg_version.startswith(latest_clean.split(".")[0]), \
+    assert pkg_version == latest_clean or pkg_version.startswith(latest_clean.split(".")[0]), (
         f"Версия пакета {pkg_version} не совпадает с CHANGELOG {latest_changelog}"
+    )
 
 
 def test_stable_version_no_prerelease_suffix():
@@ -26,8 +28,9 @@ def test_stable_version_no_prerelease_suffix():
     init_text = open("src/wiki_core/__init__.py").read()
     m = re.search(r'__version__\s*=\s*"([^"]+)"', init_text)
     version = m.group(1)
-    assert "-dev" not in version and "-rc" not in version and "-alpha" not in version, \
+    assert "-dev" not in version and "-rc" not in version and "-alpha" not in version, (
         f"Стабильная версия {version} содержит prerelease суффикс"
+    )
 
 
 def test_pyproject_version_matches_init():

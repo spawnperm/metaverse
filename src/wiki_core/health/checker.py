@@ -4,6 +4,7 @@
 построен ли индекс, доступны ли агенты, валидны ли конфиги.
 Возвращает HealthReport с exit-code-ready статусом для CI/мониторинга.
 """
+
 from __future__ import annotations
 
 import os
@@ -81,6 +82,7 @@ def check_agents() -> Check:
 def check_package() -> Check:
     try:
         import wiki_core
+
         return Check("package", True, f"wiki-core v{wiki_core.__version__}")
     except ImportError:
         return Check("package", False, "wiki_core не установлен", "critical")
@@ -95,7 +97,9 @@ def check_configs(configs_dir: Path) -> Check:
         if "sk-" in text and "env" not in text:
             bad.append(cfg.name)
     if bad:
-        return Check("configs", False, f"потенциальные literal-ключи в: {', '.join(bad)}", "critical")
+        return Check(
+            "configs", False, f"потенциальные literal-ключи в: {', '.join(bad)}", "critical"
+        )
     return Check("configs", True, f"{len(list(configs_dir.glob('*')))} конфигов, секретов нет")
 
 
@@ -103,12 +107,17 @@ def check_agents_catalog(catalog_path: Path | None = None) -> Check:
     """Проверяет каталог агентов: все ли активные, ссылки валидны."""
     try:
         from ..agents.catalog import parse_catalog
-        path = catalog_path or (Path(__file__).parent.parent.parent.parent / "docs" / "agents-catalog.md")
+
+        path = catalog_path or (
+            Path(__file__).parent.parent.parent.parent / "docs" / "agents-catalog.md"
+        )
         catalog = parse_catalog(path)
         active = catalog.active_agents()
         if len(active) >= 4:
             return Check("agents-catalog", True, f"{len(active)} активных агентов в каталоге")
-        return Check("agents-catalog", True, f"только {len(active)} активных (ожидалось >=4)", "warn")
+        return Check(
+            "agents-catalog", True, f"только {len(active)} активных (ожидалось >=4)", "warn"
+        )
     except Exception as e:
         return Check("agents-catalog", False, f"ошибка парсинга каталога: {e}", "warn")
 
@@ -122,7 +131,11 @@ def check_all(wiki_root: Path | None = None, configs_dir: Path | None = None) ->
     report.checks.append(check_wiki(wiki_root or Path.home() / "UnslothWiki"))
     report.checks.append(check_configs(configs_dir or Path("configs")))
     report.checks.append(check_agents_catalog())
-    log_operation(logger, "health-check завершён",
-                  healthy=report.healthy, warnings=report.warnings, checks=len(report.checks))
+    log_operation(
+        logger,
+        "health-check завершён",
+        healthy=report.healthy,
+        warnings=report.warnings,
+        checks=len(report.checks),
+    )
     return report
-

@@ -1,4 +1,5 @@
 """CLI: работа с каталогом агентов. wiki-agents [list|info NAME|validate|active]"""
+
 from __future__ import annotations
 
 import argparse
@@ -44,9 +45,17 @@ def main() -> int:
 
     if cmd == "list":
         if getattr(args, "json", False):
-            payload = [{"name": a.name, "repo": a.repo_url, "version": a.version,
-                        "provider": a.provider, "status": a.status, "active": a.is_active}
-                       for a in catalog.agents]
+            payload = [
+                {
+                    "name": a.name,
+                    "repo": a.repo_url,
+                    "version": a.version,
+                    "provider": a.provider,
+                    "status": a.status,
+                    "active": a.is_active,
+                }
+                for a in catalog.agents
+            ]
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:
             print(BOLD(catalog.summary_table()))

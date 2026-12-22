@@ -1,4 +1,5 @@
 """CLI: ретроспектива качества записей. wiki-retro [solutions_dir] [--save-report P]"""
+
 from __future__ import annotations
 
 import argparse
@@ -7,14 +8,24 @@ from pathlib import Path
 from ..retro.analyzer import analyze_solutions
 from .colors import c as _c
 
-_KIND_LABEL = {"hypothesis": "ГИПОТЕЗА", "refuted_no_replacement": "ОПРОВЕРГНУТО", "stale_verified": "УСТАРЕЛО"}
+_KIND_LABEL = {
+    "hypothesis": "ГИПОТЕЗА",
+    "refuted_no_replacement": "ОПРОВЕРГНУТО",
+    "stale_verified": "УСТАРЕЛО",
+}
 _KIND_COLOR = {"hypothesis": "33", "refuted_no_replacement": "31", "stale_verified": "35"}
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="wiki-retro", description="Ретроспектива качества записей wiki")
-    parser.add_argument("solutions_dir", nargs="?", default=str(Path.home() / "UnslothWiki" / "solutions"))
-    parser.add_argument("--save-report", type=Path, default=None, help="сохранить текстовый отчёт в файл")
+    parser = argparse.ArgumentParser(
+        prog="wiki-retro", description="Ретроспектива качества записей wiki"
+    )
+    parser.add_argument(
+        "solutions_dir", nargs="?", default=str(Path.home() / "UnslothWiki" / "solutions")
+    )
+    parser.add_argument(
+        "--save-report", type=Path, default=None, help="сохранить текстовый отчёт в файл"
+    )
     parser.add_argument("--quiet", action="store_true", help="только exit code (для CI)")
     args = parser.parse_args()
 
@@ -26,11 +37,18 @@ def main() -> int:
         for issue in report.issues:
             color = _KIND_COLOR.get(issue.kind, "33")
             label = _KIND_LABEL.get(issue.kind, issue.kind.upper())
-            print(f"  [{_c(color, label)}] #{issue.record.number:03d} {issue.record.title}: {issue.detail}")
+            print(
+                f"  [{_c(color, label)}] #{issue.record.number:03d} {issue.record.title}: {issue.detail}"
+            )
         if report.ok:
             print(_c("32", "Все записи актуальны."))
         else:
-            print(_c("33", "\nДействия: подтвердите гипотезы, замените опровергнутые, перепроверьте устаревшие."))
+            print(
+                _c(
+                    "33",
+                    "\nДействия: подтвердите гипотезы, замените опровергнутые, перепроверьте устаревшие.",
+                )
+            )
 
     if args.save_report:
         args.save_report.parent.mkdir(parents=True, exist_ok=True)

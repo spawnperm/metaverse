@@ -3,6 +3,7 @@
 Проверяют не конкретные примеры, а СВОЙСТВА которые должны выполняться
 для ЛЮБЫХ валидных входных данных. Ловит edge cases которые юнит-тесты пропускают.
 """
+
 import string
 from datetime import date
 
@@ -14,6 +15,7 @@ from wiki_core.index.tokenizer import tokenize
 from wiki_core.models import Chunk, SolutionRecord, Status
 
 # --- Tokenizer properties ---
+
 
 @given(st.text(alphabet=string.ascii_letters + string.digits + " ", min_size=0, max_size=200))
 def test_tokenizer_never_returns_empty_for_nonempty_words(text):
@@ -50,12 +52,15 @@ def test_tokenizer_concatenation_preserves_tokens(words):
 
 # --- BM25 properties ---
 
+
 @given(st.integers(min_value=1, max_value=50))
 def test_bm25_top_limit_respected(n):
     """search(top=k) никогда не возвращает больше k результатов."""
     idx = BM25Index()
     for i in range(max(n, 5)):
-        idx.add(Chunk(doc_id=f"d{i}", file=f"f{i}.md", header=f"H{i}", text=f"common word {i} repeated"))
+        idx.add(
+            Chunk(doc_id=f"d{i}", file=f"f{i}.md", header=f"H{i}", text=f"common word {i} repeated")
+        )
     results = idx.search("common word", top=n)
     assert len(results) <= n
 
@@ -65,7 +70,11 @@ def test_bm25_parameters_affect_ranking(k1, b):
     """Разные k1/b дают разные ranking scores (но оба > 0 для релевантного запроса)."""
     idx = BM25Index(k1=k1, b=b)
     idx.add(Chunk(doc_id="match", file="m.md", header="target", text="exact keyword match here"))
-    idx.add(Chunk(doc_id="nomatch", file="n.md", header="other", text="completely different content xyz"))
+    idx.add(
+        Chunk(
+            doc_id="nomatch", file="n.md", header="other", text="completely different content xyz"
+        )
+    )
     results = idx.search("keyword")
     # Хотя бы один результат должен быть (документ с 'keyword')
     assert len(results) >= 1
@@ -78,22 +87,22 @@ def test_bm25_save_load_roundtrip_preserves_search(query_text):
     """После save→load поиск по тому же запросу даёт те же результаты."""
     import tempfile
     from pathlib import Path
-    
+
     idx = BM25Index()
     idx.add(Chunk(doc_id="doc", file="d.md", header="header", text=query_text))
-    
+
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
         tmp_path = Path(f.name)
-    
+
     try:
         idx.save(tmp_path)
         loaded = BM25Index.load(tmp_path)
-        
+
         # Извлекаем первое слово как запрос
         first_word = query_text.split()[0].lower() if query_text.split() else query_text[:10]
         r_original = idx.search(first_word, top=1)
         r_loaded = loaded.search(first_word, top=1)
-        
+
         # Оба должны найти документ (или оба не найти — consistency)
         assert (len(r_original) > 0) == (len(r_loaded) > 0)
         if r_original and r_loaded:
@@ -104,14 +113,18 @@ def test_bm25_save_load_roundtrip_preserves_search(query_text):
 
 # --- Model properties ---
 
-@given(st.integers(min_value=1, max_value=9999),
-       st.text(min_size=1, max_size=50),
-       st.sampled_from(list(Status)),
-       st.dates(min_value=date(2000, 1, 1), max_value=date(2030, 12, 31)))
+
+@given(
+    st.integers(min_value=1, max_value=9999),
+    st.text(min_size=1, max_size=50),
+    st.sampled_from(list(Status)),
+    st.dates(min_value=date(2000, 1, 1), max_value=date(2030, 12, 31)),
+)
 def test_solution_record_frontmatter_complete(number, title, status, recorded):
     """to_frontmatter() всегда содержит все обязательные поля."""
-    rec = SolutionRecord(number=number, title=title, status=status,
-                         recorded=recorded, tags=("a", "b"), body="test")
+    rec = SolutionRecord(
+        number=number, title=title, status=status, recorded=recorded, tags=("a", "b"), body="test"
+    )
     fm = rec.to_frontmatter()
     assert "number" in fm and fm["number"] == number
     assert "status" in fm and fm["status"] == status.value
@@ -122,6 +135,7 @@ def test_solution_record_frontmatter_complete(number, title, status, recorded):
 def test_finding_dedup_key_case_insensitive(snippet):
     """dedup_key одинаков для строк отличающихся только регистром (ASCII-only для детерминизма)."""
     from wiki_core.models import Finding
+
     f1 = Finding(agent="a", source_file="x", kind="k", snippet=snippet)
     f2 = Finding(agent="a", source_file="x", kind="k", snippet=snippet.upper())
     # Для ASCII текста upper().lower() == lower() гарантированно

@@ -1,4 +1,5 @@
 """Анализ записей solutions/: гипотезы, опровержения без замены, устаревание."""
+
 from __future__ import annotations
 
 import re
@@ -31,8 +32,11 @@ class RetroReport:
         return not self.issues
 
     def render(self) -> str:
-        lines = [f"=== РЕТРОСПЕКТИВА WIKI · {self.generated.isoformat()} ===",
-                 f"Записей: {self.total} | Проблем: {len(self.issues)}", ""]
+        lines = [
+            f"=== РЕТРОСПЕКТИВА WIKI · {self.generated.isoformat()} ===",
+            f"Записей: {self.total} | Проблем: {len(self.issues)}",
+            "",
+        ]
         for issue in self.issues:
             r = issue.record
             lines.append(f"[{issue.kind}] #{r.number:03d} {r.title}: {issue.detail}")
@@ -47,13 +51,21 @@ def parse_record(path: Path) -> SolutionRecord | None:
     sm, dm, tm = _STATUS_RE.search(text), _DATE_RE.search(text), _TITLE_RE.search(text)
     if not (sm and dm and tm):
         return None
-    status_map = {"проверено": Status.VERIFIED, "гипотеза": Status.HYPOTHESIS, "опровергнуто": Status.REFUTED}
+    status_map = {
+        "проверено": Status.VERIFIED,
+        "гипотеза": Status.HYPOTHESIS,
+        "опровергнуто": Status.REFUTED,
+    }
     tags_m = re.search(r"Теги:\s*([a-zA-Zа-яА-Я0-9_,\s-]+)", text)
     tags = tuple(t.strip() for t in tags_m.group(1).split(",")) if tags_m else ()
     return SolutionRecord(
-        number=int(tm.group(1)), title=tm.group(2).strip(),
-        status=status_map[sm.group(1)], recorded=date.fromisoformat(dm.group(1)),
-        tags=tags, body=text, path=path,
+        number=int(tm.group(1)),
+        title=tm.group(2).strip(),
+        status=status_map[sm.group(1)],
+        recorded=date.fromisoformat(dm.group(1)),
+        tags=tags,
+        body=text,
+        path=path,
     )
 
 
@@ -73,12 +85,18 @@ def analyze_solutions(solutions_dir: Path, today: date | None = None) -> RetroRe
     all_texts = {r.number: r.body.lower() for r in records}
     for rec in records:
         if rec.status == Status.HYPOTHESIS:
-            report.issues.append(RetroIssue("hypothesis", rec, f"age {rec.age_days} дн., требует подтверждения"))
+            report.issues.append(
+                RetroIssue("hypothesis", rec, f"age {rec.age_days} дн., требует подтверждения")
+            )
         elif rec.status == Status.REFUTED:
             key = rec.title[:25].lower()
             replaced = any(key in t for n, t in all_texts.items() if n != rec.number)
             if not replaced:
-                report.issues.append(RetroIssue("refuted_no_replacement", rec, "нет новой записи по теме"))
+                report.issues.append(
+                    RetroIssue("refuted_no_replacement", rec, "нет новой записи по теме")
+                )
         elif rec.status == Status.VERIFIED and rec.age_days > 180:
-            report.issues.append(RetroIssue("stale_verified", rec, f"age {rec.age_days} дн. — перепроверить"))
+            report.issues.append(
+                RetroIssue("stale_verified", rec, f"age {rec.age_days} дн. — перепроверить")
+            )
     return report

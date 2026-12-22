@@ -4,6 +4,7 @@
 Использование: python3 scripts/generate_catalog_viewer.py [--output docs/agents-viewer.html]
 Результат: single-file HTML который открывается в браузере без сервера.
 """
+
 import argparse
 import html
 from pathlib import Path
@@ -32,7 +33,9 @@ def generate_html(catalog_path: Path, output_path: Path) -> None:
     validation_html = ""
     if problems:
         items = "".join(f"<li>⚠️ {html.escape(p)}</li>" for p in problems)
-        validation_html = f'<div class="warnings"><h3>Проблемы валидации:</h3><ul>{items}</ul></div>'
+        validation_html = (
+            f'<div class="warnings"><h3>Проблемы валидации:</h3><ul>{items}</ul></div>'
+        )
     else:
         validation_html = '<div class="ok">✓ Все ссылки валидны</div>'
 

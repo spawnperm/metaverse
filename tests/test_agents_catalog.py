@@ -1,4 +1,5 @@
 """Тесты модуля каталога агентов."""
+
 from pathlib import Path
 
 import pytest
@@ -115,6 +116,7 @@ def test_real_metaverse_catalog_if_exists():
 
 def test_validate_catalog_links_clean(sample_catalog):
     from wiki_core.agents.catalog import validate_catalog_links
+
     catalog = parse_catalog(sample_catalog)
     problems = validate_catalog_links(catalog)
     # В fixture все URL spawnperm/agent-* → чисто
@@ -123,6 +125,7 @@ def test_validate_catalog_links_clean(sample_catalog):
 
 def test_validate_catalog_detects_bad_owner(tmp_path):
     from wiki_core.agents.catalog import validate_catalog_links
+
     bad_content = """## Сводная таблица
 
 | Агент | Репозиторий | Версия | Provieder | Статус | Назначение |
@@ -138,6 +141,7 @@ def test_validate_catalog_detects_bad_owner(tmp_path):
 
 def test_validate_catalog_detects_duplicate_urls(tmp_path):
     from wiki_core.agents.catalog import validate_catalog_links
+
     dup_content = """## Сводная таблица
 
 | Агент | Репозиторий | Версия | Provieder | Статус | Назначение |
@@ -155,6 +159,7 @@ def test_validate_catalog_detects_duplicate_urls(tmp_path):
 def test_check_repo_availability_invalid_url():
     """Невалидный URL → (False, reason) без исключения."""
     from wiki_core.agents.catalog import check_repo_availability
+
     ok, msg = check_repo_availability("not-a-url")
     assert ok is False
     assert "невалидный" in msg.lower() or "invalid" in msg.lower()
@@ -165,6 +170,7 @@ def test_check_repo_availability_real_github():
     import pytest
 
     from wiki_core.agents.catalog import check_repo_availability
+
     # spawnperm/metaverse точно существует
     ok, msg = check_repo_availability("https://github.com/spawnperm/metaverse", timeout=10)
     # В CI без сети может быть False из-за network error — это acceptable
@@ -176,6 +182,7 @@ def test_check_repo_availability_real_github():
 
 def test_check_all_repos_returns_dict_for_each_agent(sample_catalog):
     from wiki_core.agents.catalog import check_all_repos
+
     catalog = parse_catalog(sample_catalog)
     results = check_all_repos(catalog, timeout=1)
     assert len(results) == len(catalog.agents)

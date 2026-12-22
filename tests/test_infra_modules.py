@@ -1,4 +1,5 @@
 """Тесты новой инфраструктуры v0.4.0-prep: exceptions, logging, расширенный сканер."""
+
 import logging
 
 from wiki_core.exceptions import (
@@ -14,8 +15,13 @@ from wiki_core.security import SECRET_RULES
 
 
 def test_exception_hierarchy():
-    for exc_cls in (IndexError_, RecordParseError, ConfigValidationError,
-                    SecretFoundError, AgentUnavailableError):
+    for exc_cls in (
+        IndexError_,
+        RecordParseError,
+        ConfigValidationError,
+        SecretFoundError,
+        AgentUnavailableError,
+    ):
         assert issubclass(exc_cls, WikiCoreError)
 
 
@@ -60,8 +66,16 @@ def test_log_operation_context():
 
 def test_scanner_rules_grew_to_15():
     names = {name for name, _, _ in SECRET_RULES}
-    required = {"github-token", "github-installation", "anthropic-key", "gcp-api-key",
-                "stripe-secret", "discord-token", "jwt-token", "credential-uri"}
+    required = {
+        "github-token",
+        "github-installation",
+        "anthropic-key",
+        "gcp-api-key",
+        "stripe-secret",
+        "discord-token",
+        "jwt-token",
+        "credential-uri",
+    }
     missing = required - names
     assert not missing, f"не покрыты: {missing}"
     assert len(SECRET_RULES) >= 15
