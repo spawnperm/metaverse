@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# DEPRECATED (v0.2.0): используйте пакет wiki-core (pip install -e .). удаление в v0.3.0.
 """Индексатор LLM-Wiki: BM25-поиск по markdown-записям.
 Строит индекс в ~/UnslothWiki/.index/ и provides CLI: search QUERY [--top N].
 Использование: python3 build_index.py && python3 build_index.py --search "запрос"

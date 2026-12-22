@@ -36,7 +36,47 @@ metaverse/
 └── scripts/         # утилиты установки/миграции
 ```
 
-## Быстрый старт
+
+## Архитектура v0.2.0
+
+```
+src/wiki_core/               # Python-пакет (pip install -e .)
+├── models.py                # доменные модели: SolutionRecord, Chunk, Finding, Status
+├── index/                   # BM25-поиск: tokenizer + bm25 (класс) + builder
+├── ingest/                  # импорт сессий агентов: реестр + паттерны + дедуп
+├── retro/                   # ретроспектива: парсер ADR + анализ проблем
+├── security/                # сканер секретов: 8 правил + маскировка + tree-scan
+└── cli/                     # entry points: wiki-index/search/import/retro
+```
+
+**Контракт API**: [docs/api.md](docs/api.md) · **ADR**: [docs/adr/](docs/adr/) · **Changelog**: [CHANGELOG.md](CHANGELOG.md)
+
+### Быстрый старт (v0.2.0)
+```bash
+pip install -e ".[dev]"          # установка пакета + dev-зависимости
+make test                        # 29 тестов, покрытие ядра
+make security                    # скан секретов перед коммитом
+wiki-index ~/UnslothWiki         # построить индекс
+wiki-search "mermaid kroki"      # поиск по БЗ
+wiki-retro ~/UnslothWiki/solutions   # ретроспектива качества
+```
+
+### DevOps-команды (Makefile)
+| Команда | Действие |
+|---|---|
+| `make install` | pip install -e ".[dev]" |
+| `make test` / `make test-fast` | pytest с покрытием / быстрый прогон |
+| `make lint` / `make fmt` | ruff + mypy / автоформат |
+| `make security` | скан секретов (CI gate) |
+| `make index` / `make search Q="..."` | индекс и поиск wiki |
+| `make retro` / `make import` | ретроспектива / импорт сессий |
+| `make docker-build` / `make docker-run` | контейнеризация |
+
+### CI/CD (.github/workflows/ci.yml)
+5 джобов с gated-зависимостями: **lint → security-scan → test (матрица 3.10/3.12/3.13) → integration → package**.
+Security-scan блокирует merge при critical-секретах; integration проверяет полный цикл index→search→retro на данных репозитория.
+
+## Быстрый старт (старая инструкция, см. выше новый способ)
 
 ### 1. Ключ API (RouterAI или любой OpenAI-compatible)
 ```bash

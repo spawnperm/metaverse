@@ -1,0 +1,5 @@
+[console_scripts]
+wiki-import = wiki_core.cli.import_sessions:main
+wiki-index = wiki_core.cli.index:main
+wiki-retro = wiki_core.cli.retro:main
+wiki-search = wiki_core.cli.search:main

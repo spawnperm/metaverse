@@ -1,0 +1,49 @@
+"""CLI: автоимпорт находок из сессий агентов в черновики DRAFT-*.md"""
+from __future__ import annotations
+import argparse
+from datetime import date
+from pathlib import Path
+
+from ..ingest.sessions import scan_sessions, AGENT_SESSION_DIRS
+
+
+def write_drafts(findings, drafts_dir: Path) -> list[Path]:
+    """Группирует находки по агенту и пишет DRAFT-файлы."""
+    from ..models import Finding
+    by_agent: dict[str, list[Finding]] = {}
+    for f in findings:
+        by_agent.setdefault(f.agent, []).append(f)
+    created = []
+    today = date.today().isoformat()
+    for agent, items in by_agent.items():
+        path = drafts_dir / f"DRAFT-{agent}-{today}.md"
+        lines = [f"# Черновик находок: {agent}",
+                 f"Дата: {today} · Статус: гипотеза · Источник: сессии {agent} ({len(items)} находок)", "",
+                 "## Фрагменты", ""]
+        for i, f in enumerate(items[:30], 1):
+            lines.append(f"{i}. [{f.kind}] ({f.source_file}): {f.snippet}")
+        lines += ["", "## Инструкция", "Проверь фрагменты; значимые оформи как solutions/NNN-тема.md,",
+                  "мусорные — удали черновик."]
+        path.write_text("\n".join(lines), encoding="utf-8")
+        created.append(path)
+    return created
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="wiki-import", description="Импорт находок из сессий агентов")
+    parser.add_argument("--agent", default="all", choices=[*AGENT_SESSION_DIRS, "all"])
+    parser.add_argument("--drafts-dir", type=Path, default=None)
+    parser.add_argument("--max-files", type=int, default=20)
+    args = parser.parse_args()
+    drafts_dir = args.drafts_dir or (Path.home() / "UnslothWiki" / "solutions")
+    findings = scan_sessions(agent=args.agent, max_files=args.max_files)
+    if not findings:
+        print("No new findings"); return 0
+    created = write_drafts(findings, drafts_dir)
+    for p in created:
+        print(f"OK draft: {p.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
