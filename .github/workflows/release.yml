@@ -17,6 +17,36 @@ jobs:
           python-version: "3.12"
       - name: Install build tools
         run: pip install build twine
+      - name: API stability check against previous release tag
+        run: |
+          python3 -c "
+          import subprocess, sys
+          from wiki_core.versioning import check_api_stability
+          
+          # Получаем последний тег до текущего коммита
+          result = subprocess.run(['git', 'describe', '--tags', '--abbrev=0', 'HEAD^'],
+                                  capture_output=True, text=True)
+          if result.returncode != 0:
+              print('No previous tag found; skipping stability check')
+              sys.exit(0)
+          
+          old_tag = result.stdout.strip().lstrip('v')
+          new_version = '${GITHUB_REF_NAME}'.lstrip('v') if 'GITHUB_REF_NAME' in __import__('os').environ else None
+          
+          if not new_version:
+              # Fallback: читаем из pyproject.toml
+              import tomllib
+              with open('pyproject.toml', 'rb') as f:
+                  data = tomllib.load(f)
+              new_version = data['project']['version']
+          
+          report = check_api_stability(old_tag, new_version)
+          print(report.render())
+          
+          if not report.is_safe_upgrade:
+              print('::warning::Potential breaking changes detected between releases')
+          # Non-blocking warning; can be escalated to strict gate later
+          "
       - name: Build package
         run: python3 -m build
       - name: Verify dist

@@ -1,4 +1,9 @@
 ## [0.12.2] — 2026-12-22 (Lint Gate Resolution + Integration Testing)
+### Fixed (version drift + release automation)
+- Synchronized __init__.__version__ and pyproject.toml version from stale 0.11.1 to 0.12.4 matching CHANGELOG history; test_version_consistency contract was at risk of failure due to this drift
+- Release workflow now runs API stability check via wiki_core.versioning.check_api_stability() before package build: compares current tag against previous release tag, reports potential breaking changes as non-blocking CI warning with room for future strict gate escalation
+- This integrates the previously orphaned versioning module into actual production workflow giving it real consumers beyond public API export
+
 ### Simplified (plugins YAGNI v0.12.4)
 - Removed hooks.py (HookPoint enum with 7 variants, only POST_INDEX_BUILD had intent to integrate but was never called) and registry.py duplicate complexity
 - Consolidated into single plugins/__init__.py (62 lines vs ~200 across two files): PluginRegistry minimal register/list/get/unregister without lifecycle management overhead
