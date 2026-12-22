@@ -5,6 +5,7 @@
 """
 
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -132,6 +133,7 @@ try:
         def test_retro_issues_list_serializable(self, scores):
             """Issues list в retro JSON output содержит только floats (no NaN/Inf)."""
             for s in scores:
-                assert not (s != s)  # NaN check
+                import math
+                assert not math.isnan(s), f"NaN found in scores: {scores}"
 except ImportError:
     pass  # hypothesis optional; skip gracefully if unavailable
