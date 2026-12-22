@@ -14,6 +14,24 @@
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
 
+## [Unreleased] — 2026-12-22 (Agent Ecosystem Expansion)
+
+### Добавлено
+- **docs/agents-catalog.md**: центральный каталог всех 5 автономных агентов с целями, архитектурами, comparison table и интеграционной схемой.
+- **README.md**: секция «Каталог автономных агентов» с быстрыми ссылками на все repos.
+- **Skill `agents-catalog-manager`**: управление каталогом, добавление новых агентов, синхронизация конфигов.
+
+### Созданные репозитории агентов
+| Repo | Статус |
+|------|--------|
+| [agent-assistant-reference](https://github.com/spawnperm/agent-assistant-reference) | ✅ reference template (stdlib-only) |
+| [agent-dsh-deepseek-harness](https://github.com/spawnperm/agent-dsh-deepseek-harness) | ✅ headless CI/CD automation |
+| [agent-pi-coding](https://github.com/spawnperm/agent-pi-coding) | ✅ interactive TUI/print agent |
+| [agent-opencode](https://github.com/spawnperm/agent-opencode) | ✅ multi-model polyglot agent |
+| [agent-hermes-nous](https://github.com/spawnperm/agent-hermes-nous) | ✅ memory-first long-term projects |
+
+Каждый агент имеет independent development lifecycle но shared knowledge base (~/UnslothWiki/) и configuration patterns через metaverse/configs/.
+
 ## [0.6.0] — 2026-12-22
 
 ### Добавлено
