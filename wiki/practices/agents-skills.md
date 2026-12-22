@@ -24,3 +24,5 @@
 | Блок-схема, Ганта, mindmap | mermaid-diagrams-charts (PNG для Office) |
 | Задача через внешнего агента | external-agents-cli |
 | Новая повторяющаяся процедура | skill-creator |
+| Коммит/пуш при заблокированном git-транспорте | github-api-commits |
+| Проверка репо на секреты / линт навыков и wiki | repo-hygiene |

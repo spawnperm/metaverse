@@ -12,7 +12,9 @@ metaverse/
 │   ├── office-documents-docx-xlsx/  # документы Word/Excel
 │   ├── mermaid-diagrams-charts/     # блок-схемы, Ганта, mindmap (Kroki)
 │   ├── external-agents-cli/         # запуск dsh/pi/opencode/hermes
-│   └── knowledge-base/              # работа с LLM-Wiki (читать до/писать после)
+│   ├── knowledge-base/              # работа с LLM-Wiki (читать до/писать после)
+│   ├── github-api-commits/          # коммиты через GitHub REST API (без git-транспорта)
+│   └── repo-hygiene/                # сканер секретов + линт SKILL.md/wiki
 ├── wiki/            # эволюционная база знаний (LLM-Wiki)
 │   ├── INDEX.md               # протокол ведения + RAG-протокол
 │   ├── playbook/              # способы поиска, выбор栈, каталог MCP
