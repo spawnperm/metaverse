@@ -1,3 +1,17 @@
+## [0.12.2] — 2026-12-22 (Lint Gate Resolution + Integration Testing)
+
+### Fixed
+- **Ruff format --check gate**: separate from ruff check in CI workflow; previous fixes addressed only check leaving format broken. Applied ruff format to integration test + observability __init__ files resolving persistent lint failure across multiple commits.
+
+### Added  
+- **Integration testing**: test_integration_observability.py validates observability+metrics+plugins unified cycle (traced operation → metric counter → signal broadcast; nested trace hierarchy mimicking plugin hooks)
+- **register_listener export**: exposed from observability/__init__.py enabling plugins to subscribe to HealthSignal stream
+- **README module inventory**: complete listing of all 14 wiki_core subpackages with one-line descriptions
+- **Observability quick start**: code example showing trace_operation context manager + emit_signal usage with WIKI_OBSERVABILITY toggle documentation
+
+### Technical notes
+Root cause analysis revealed two independent lint gates in CI (ruff check AND ruff format --check). Previous debugging focused solely on check errors while format violations persisted silently. Local verification now confirms both gates pass before pushing, preventing future regressions.
+
 ## [0.12.1] — 2026-12-22 (Observability + Schema Contracts)
 
 ### Added
