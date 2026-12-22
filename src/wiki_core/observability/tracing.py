@@ -52,7 +52,18 @@ def trace_operation(name: str, **metadata: object) -> Iterator[TraceContext]:
         return
     parent = _current_trace.get()
     ctx = parent.child(name) if parent else TraceContext(operation=name)
-    ctx.metadata.update(metadata)
+    # Sanitize metadata to prevent accidental secret leakage into traces/logs
+    safe_metadata = {}
+    for k, v in metadata.items():
+        sv = str(v)
+        low_k = k.lower()
+        if any(hint in low_k for hint in ("key", "token", "secret", "password", "auth", "credential")):
+            safe_metadata[k] = "***REDACTED***"
+        elif len(sv) > 200:
+            safe_metadata[k] = sv[:100] + "...[truncated]"
+        else:
+            safe_metadata[k] = v
+    ctx.metadata.update(safe_metadata)
     token = _current_trace.set(ctx)
     try:
         yield ctx

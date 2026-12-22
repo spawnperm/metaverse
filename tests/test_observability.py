@@ -52,3 +52,15 @@ def test_multiple_listeners_order():
     finally:
         _listeners.clear()
         _listeners.extend(old)
+
+
+def test_trace_metadata_secret_sanitization():
+    """Secret-like keys in trace metadata are redacted; long values truncated."""
+    with trace_operation("test", api_key="sk-secret123", password="hunter2", normal_field="ok") as ctx:
+        assert ctx.metadata["api_key"] == "***REDACTED***"
+        assert ctx.metadata["password"] == "***REDACTED***"
+        assert ctx.metadata["normal_field"] == "ok"
+
+    with trace_operation("long_val", data="x" * 500) as ctx:
+        assert "[truncated]" in str(ctx.metadata["data"])
+        assert len(str(ctx.metadata["data"])) < 200
