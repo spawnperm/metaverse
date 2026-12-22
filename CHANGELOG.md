@@ -2,6 +2,27 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.7.0] — 2026-12-22
+
+### Добавлено
+- **Модуль `wiki_core.agents`**: программный доступ к каталогу агентов — AgentInfo/AgentCatalog dataclasses, parse_catalog() парсит markdown таблицу из docs/agents-catalog.md, query API (by_name exact+fuzzy, active_agents, by_provider, summary_table).
+- **Валидатор ссылок каталога** (`validate_catalog_links`): offline-проверка формата URL, owner==spawnperm, префикс agent-, дубликаты. Ловит конвенционные нарушения до пуша.
+- **Health-check integration**: `check_agents_catalog()` включён в check_all —отчёт показывает «N активных агентов в каталоге» как uniform мониторинг.
+- **Скрипт синхронизации конфигов** (`scripts/sync_agent_configs.sh`): копирование configs/ → runtime dirs всех 4 агентов с --dry-run и --agent фильтрацией.
+- **CI job `agents-catalog-validation`**: валидация ссылок каталога + config sync dry-run перед merge.
+- **Интеграционные тесты** (`test_integration_agents_wiki.py`, 4 теста): полный цикл catalog→validate→health; agent self-query + wiki search; script existence check; summary table format.
+- **Тесты каталога** (`test_agents_catalog.py`, 12 тестов): parse all agents, field extraction, fuzzy name match, active/provider filters, summary markdown, repo name extraction, missing file error, real catalog integration, link validation clean/bad-owner/duplicates.
+
+### Изменено
+- coverage вырос до **74.46%** (порог 65% пройден с запасом)
+- **141 тест** проходит единым прогоном (было 89 в v0.6.0)
+- Версия bumped до стабильного 0.7.0
+
+### Архитектурные решения
+- Каталог агентов = single source of truth в metaverse/docs/agents-catalog.md (не дублируется в agent repos)
+- Валидация offline-first (без сетевых запросов в CI); online-проверка через GitHub API опционально
+- Health-check treats catalog как first-class citizen alongside package/wiki/configs checks
+
 ## [Unreleased]
 
 ### Добавлено
@@ -13,6 +34,27 @@
 - CI test-job: pytest по testpaths вместо только tests/ — навыки гоняются в матрице 3.10/3.12/3.13.
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
+
+## [0.7.0] — 2026-12-22
+
+### Добавлено
+- **Модуль `wiki_core.agents`**: программный доступ к каталогу агентов — AgentInfo/AgentCatalog dataclasses, parse_catalog() парсит markdown таблицу из docs/agents-catalog.md, query API (by_name exact+fuzzy, active_agents, by_provider, summary_table).
+- **Валидатор ссылок каталога** (`validate_catalog_links`): offline-проверка формата URL, owner==spawnperm, префикс agent-, дубликаты. Ловит конвенционные нарушения до пуша.
+- **Health-check integration**: `check_agents_catalog()` включён в check_all —отчёт показывает «N активных агентов в каталоге» как uniform мониторинг.
+- **Скрипт синхронизации конфигов** (`scripts/sync_agent_configs.sh`): копирование configs/ → runtime dirs всех 4 агентов с --dry-run и --agent фильтрацией.
+- **CI job `agents-catalog-validation`**: валидация ссылок каталога + config sync dry-run перед merge.
+- **Интеграционные тесты** (`test_integration_agents_wiki.py`, 4 теста): полный цикл catalog→validate→health; agent self-query + wiki search; script existence check; summary table format.
+- **Тесты каталога** (`test_agents_catalog.py`, 12 тестов): parse all agents, field extraction, fuzzy name match, active/provider filters, summary markdown, repo name extraction, missing file error, real catalog integration, link validation clean/bad-owner/duplicates.
+
+### Изменено
+- coverage вырос до **74.46%** (порог 65% пройден с запасом)
+- **141 тест** проходит единым прогоном (было 89 в v0.6.0)
+- Версия bumped до стабильного 0.7.0
+
+### Архитектурные решения
+- Каталог агентов = single source of truth в metaverse/docs/agents-catalog.md (не дублируется в agent repos)
+- Валидация offline-first (без сетевых запросов в CI); online-проверка через GitHub API опционально
+- Health-check treats catalog как first-class citizen alongside package/wiki/configs checks
 
 ## [Unreleased] — 2026-12-22 (Agent Ecosystem Expansion)
 

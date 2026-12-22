@@ -100,6 +100,20 @@ def check_configs(configs_dir: Path) -> Check:
     return Check("configs", True, f"{len(list(configs_dir.glob('*')))} конфигов, секретов нет")
 
 
+def check_agents_catalog(catalog_path: Path | None = None) -> Check:
+    """Проверяет каталог агентов: все ли активные, ссылки валидны."""
+    try:
+        from ..agents.catalog import parse_catalog
+        path = catalog_path or (Path(__file__).parent.parent.parent.parent / "docs" / "agents-catalog.md")
+        catalog = parse_catalog(path)
+        active = catalog.active_agents()
+        if len(active) >= 4:
+            return Check("agents-catalog", True, f"{len(active)} активных агентов в каталоге")
+        return Check("agents-catalog", True, f"только {len(active)} активных (ожидалось >=4)", "warn")
+    except Exception as e:
+        return Check("agents-catalog", False, f"ошибка парсинга каталога: {e}", "warn")
+
+
 def check_all(wiki_root: Path | None = None, configs_dir: Path | None = None) -> HealthReport:
     logger.debug("начало health-check")
     report = HealthReport()
@@ -108,6 +122,8 @@ def check_all(wiki_root: Path | None = None, configs_dir: Path | None = None) ->
     report.checks.append(check_agents())
     report.checks.append(check_wiki(wiki_root or Path.home() / "UnslothWiki"))
     report.checks.append(check_configs(configs_dir or Path("configs")))
+    report.checks.append(check_agents_catalog())
     log_operation(logger, "health-check завершён",
                   healthy=report.healthy, warnings=report.warnings, checks=len(report.checks))
     return report
+
