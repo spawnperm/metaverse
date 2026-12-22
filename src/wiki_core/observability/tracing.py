@@ -57,7 +57,9 @@ def trace_operation(name: str, **metadata: object) -> Iterator[TraceContext]:
     for k, v in metadata.items():
         sv = str(v)
         low_k = k.lower()
-        if any(hint in low_k for hint in ("key", "token", "secret", "password", "auth", "credential")):
+        if any(
+            hint in low_k for hint in ("key", "token", "secret", "password", "auth", "credential")
+        ):
             safe_metadata[k] = "***REDACTED***"
         elif len(sv) > 200:
             safe_metadata[k] = sv[:100] + "...[truncated]"
