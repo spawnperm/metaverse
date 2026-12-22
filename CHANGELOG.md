@@ -1,3 +1,21 @@
+## [0.14.0] — 2026-12-23 (k8s Platform Stack Series)
+
+### Added
+- `infra/k8s/`: манифесты k3d-стека — Garage S3, PostgreSQL 17, LangChain-сервис,
+  Forgejo Helm values, NetworkPolicy default-deny + ServiceMonitor для Grafana Alloy,
+  CronJob бэкапов Postgres (pg_dumpall → PVC, ротация 7 дней), smoke-тесты `smoke.sh`
+- `skills/project-improvement-loops/`: итерации улучшения проекта по 11 направлениям
+  (Audit → Plan → Spec → Implement → Test → Document → Report)
+- `skills/project-docs/`: документация по принципам Document-first / Document-driven / DDD,
+  docs-as-code через Forgejo, шаблоны ADR
+- `docs/k8s-stack/`: принципы базы знаний, improvement-plan, ADR 0001 (Git — источник истины),
+  шаблоны документов проекта и ADR
+
+### Security
+- Все секреты в манифестах заменены плейсхолдерами `CHANGE_ME__*`; реальные значения
+  создаются только через `kubectl create secret` и не коммитятся
+
+
 ## [0.13.1] — 2026-12-22 (Coverage Gap Closure Series)
 
 ### Added  

@@ -1,7 +1,7 @@
 # Metaverse — общая экосистема агентов Unsloth Studio
 ## 🏆 Статус проекта
 
-![CI](https://img.shields.io/badge/CI-GREEN-brightgreen) ![Release](https://img.shields.io/badge/release-v0.12.0-blue) ![Security](https://img.shields.io/badge/security-pip--audit-orange) ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+![CI](https://img.shields.io/badge/CI-GREEN-brightgreen) ![Release](https://img.shields.io/badge/release-v0.14.0-blue) ![Security](https://img.shields.io/badge/security-pip--audit-orange) ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
 **Полный pipeline working**: commit → lint (ruff+mypy) → security-scan → tests (3.12/3.13) → benchmark → integration → agents-catalog-validation → package → GitHub Release with assets.
 
@@ -57,7 +57,9 @@ metaverse/
 │   ├── repo-hygiene/                # сканер секретов + линт SKILL.md/wiki
 │   ├── assistant-capabilities/      # навыки/инструменты/правила облачного ассистента
 │   ├── skill-creator/               # скаффолдер новых навыков (new_skill.py)
-│   └── python-sandbox-execution/    # фоновый запуск/лимиты песочницы (bg_run.py)
+│   ├── python-sandbox-execution/    # фоновый запуск/лимиты песочницы (bg_run.py)
+│   ├── project-improvement-loops/   # итерации улучшения проекта по 11 направлениям
+│   └── project-docs/                # Document-first/DDD/docs-as-code документация
 ├── wiki/            # эволюционная база знаний (LLM-Wiki)
 │   ├── INDEX.md               # протокол ведения + RAG-протокол
 │   ├── playbook/              # способы поиска, выбор栈, каталог MCP
@@ -75,8 +77,25 @@ metaverse/
 │   ├── dsh-cordis-patch.yml   # DeepSeek Harness → RouterAI + MCP
 │   └── hermes-config.yaml     # Hermes Agent → RouterAI
 ├── docs/            # подробная документация
+│   └── k8s-stack/   # документация k8s-стека (принципы, improvement-plan, ADR)
+├── infra/           # инфраструктурные артефакты
+│   └── k8s/         # манифесты k3d-стека: Garage S3, PostgreSQL, LangChain,
+│                    # Forgejo, NetworkPolicy, ServiceMonitor, CronJob бэкапов
 └── scripts/         # утилиты установки/миграции
 ```
+
+
+## 🐳 k8s-стек (v0.14.0)
+
+Локальный production-подобный стенд в k3d: **Garage** (S3-хранилище), **PostgreSQL 17**,
+**LangChain-сервис** (FastAPI, миграции через initContainer), **Forgejo** (Git + база знаний,
+docs-as-code), **Traefik** (ingress), **Grafana Alloy** (метрики/логи через ServiceMonitor).
+
+- Манифесты: [`infra/k8s/`](infra/k8s/README.md) — секреты только плейсхолдеры `CHANGE_ME__*`
+- Документация и план улучшений: [`docs/k8s-stack/`](docs/k8s-stack/README.md)
+- Smoke-тесты: `bash infra/k8s/smoke.sh`
+- Hardening: NetworkPolicy default-deny по namespace + явные allow-политики
+- Бэкапы: CronJob `pg_dumpall` → PVC `postgres-backups`, ротация 7 дней
 
 
 ## Архитектура v0.2.0

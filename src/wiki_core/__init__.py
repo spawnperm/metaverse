@@ -16,7 +16,7 @@ CLI entry points: wiki-index, wiki-search, wiki-import, wiki-retro,
 wiki-health, wiki-agents.
 """
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 
 # Публичный API — всё остальное считается внутренним
 __all__ = [
