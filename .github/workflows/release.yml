@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Install build tools
         run: pip install build twine
+      - name: Install package for versioning import (stability check prerequisite)
+        run: pip install -e . --no-deps
       - name: API stability check against previous release tag
         run: |
           python3 -c "
