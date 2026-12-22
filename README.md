@@ -207,7 +207,7 @@ src/wiki_core/
 ├── index/           # BM25 search + incremental indexing (mtime manifest)
 ├── ingest/          # Agent session import → DRAFT findings extraction
 ├── metrics/         # Thread-safe counters/durations registry (search_calls etc.)
-├── observability/   # TraceContext tracing + HealthSignal emission (NEW v0.12)
+├── observability/   # thin metrics wrapper (simplified per YAGNI audit v0.12.3)
 ├── plugins/         # Plugin registry + HookPoint enum (7 extension points)
 ├── retro/           # Solution record analysis: hypotheses/stale detection
 ├── schemas/         # Pydantic v2 API contracts + ConfigSchema.unified() bridge

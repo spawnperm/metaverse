@@ -135,16 +135,15 @@ cfg = ConfigSchema.unified()   # scanner.timeout_sec из WikiConfig, bm25 defau
 - **Кросс-системная согласованность** → `ConfigSchema.unified()`
 
 
-## Модуль `wiki_core.observability` (v0.12+)
+## Модуль `wiki_core.observability` (v0.12+, упрощён в v0.12.3 по YAGNI)
 ```python
-TraceContext(operation, start_time, children, metadata)  # span-like tracing via contextvars
-trace_operation(name, **metadata) → context manager       # scoped spans with auto-cleanup
-get_current_trace() → TraceContext | None                 # current active trace
-HealthSignal(type: SignalType, timestamp, payload)        # lifecycle event carrier
-emit_signal(signal)                                       # broadcast to registered listeners
-SignalType enum: INDEX_BUILT | SEARCH_EXECUTED | SCAN_COMPLETED | HEALTH_CHECK_PASSED | PLUGIN_LOADED
+trace_operation(name, **metadata) → context manager   # инкрементирует metrics counter (<name>_calls)
+get_current_trace() → None                            # no-op stub (nesting удалён: нулевое потребление)
+emit_signal(*args, **kwargs) → None                   # no-op stub (signals не использовались)
+HealthSignal / SignalType                             # deprecated placeholders для совместимости
+register_listener(callback) → None                    # no-op stub
 ```
-Контракт: signals не должны крэшить хост; ошибки в listeners проглатываются (noqa S110/BLE001 justified). Zero-allocation hot path when no observers attached.
+**История упрощения**: первоначальная версия содержала TraceContext с contextvars nesting (77 строк) и HealthSignal broadcast system (38 строк), но аудит показал нулевых внешних consumers — premature abstraction удалён. trace_operation теперь тонкая обёртка над существующим MetricsRegistry. Публичный контракт сохранён через no-op stubs чтобы не ломать потенциальных потребителей.
 
 ## Модуль `wiki_core.schemas` (v0.12+ Pydantic contracts)
 ```python
@@ -162,8 +161,8 @@ AgentCatalogEntry(name, capabilities, status)
 
 ## Интеграция observability ↔ metrics ↔ plugins
 - `builder.search()` инкрементирует metrics counter AND может быть обёрнут в trace_operation (import established; full wrapping deferred)
-- Plugin system can register_listener() on HealthSignal stream для custom monitoring integrations
-- TraceContext nesting supports hierarchical operation tracking without external dependencies
+- Metrics registry remains the primary observability mechanism (thread-safe counters/durations)
+- Plugin hooks provide extension points without requiring signal infrastructure
 
 
 ### JSON Schema контракт каталога агентов (v0.12.3+)

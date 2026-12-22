@@ -1,4 +1,7 @@
 ## [0.12.2] — 2026-12-22 (Lint Gate Resolution + Integration Testing)
+### Fixed (documentation consistency)
+- docs/api.md observability section updated to reflect YAGNI simplification from commit 7bffaca: removed references to deleted TraceContext nesting and HealthSignal broadcast system; documented current thin-wrapper reality with no-op compatibility stubs
+- README module inventory description synchronized with actual code state
 
 ### Fixed
 - **Ruff format --check gate**: separate from ruff check in CI workflow; previous fixes addressed only check leaving format broken. Applied ruff format to integration test + observability __init__ files resolving persistent lint failure across multiple commits.
