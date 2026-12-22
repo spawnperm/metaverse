@@ -1,8 +1,7 @@
 """Тесты инкрементальной индексации."""
 import time
-from pathlib import Path
 
-from wiki_core.index.incremental import incremental_build, needs_full_rebuild, IndexManifest
+from wiki_core.index.incremental import IndexManifest, incremental_build, needs_full_rebuild
 
 
 def test_first_build_creates_manifest(tmp_path):

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from wiki_core.agents.catalog import parse_catalog, validate_catalog_links
-from wiki_core.health.checker import check_all, check_agents_catalog
+from wiki_core.health.checker import check_agents_catalog, check_all
 
 
 @pytest.fixture

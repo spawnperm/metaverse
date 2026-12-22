@@ -1,5 +1,6 @@
 """Анализ записей solutions/: гипотезы, опровержения без замены, устаревание."""
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
 from datetime import date

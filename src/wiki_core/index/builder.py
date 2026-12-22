@@ -1,11 +1,11 @@
 """Построение индекса из дерева wiki + CLI-обёртка поиска."""
 from __future__ import annotations
-import re
+
 from pathlib import Path
 
+from ..metrics import get_metrics
 from ..models import Chunk
 from .bm25 import BM25Index
-from ..metrics import get_metrics
 
 DEFAULT_INDEX_PATH = Path.home() / "UnslothWiki" / ".index" / "bm25.json"
 

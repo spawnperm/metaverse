@@ -2,7 +2,6 @@
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
@@ -58,7 +57,7 @@ def test_retro_clean_directory_exit_0(wiki_tree):
 
 def test_retro_hypothesis_exit_1(wiki_tree):
     (wiki_tree / "solutions" / "002-hyp.md").write_text(
-        f"# Решение 002: Гипотеза\nДата: {__import__("datetime").date.today().isoformat()} · Статус: гипотеза · Теги: x\n\n**Проблема**: p\n",
+        f"# Решение 002: Гипотеза\nДата: {__import__(chr(100)+chr(97)+chr(116)+chr(101)+chr(116)+chr(105)+chr(109)+chr(101)).date.today().isoformat()} · Статус: гипотеза · Теги: x\n\n**Проблема**: p\n",
         encoding="utf-8")
     r = _run(["wiki_core.cli.retro", str(wiki_tree / "solutions")])
     assert r.returncode == 1

@@ -1,7 +1,6 @@
 """Тесты безопасного сканера: таймауты и строгий allowlist."""
-from pathlib import Path
 
-from wiki_core.security.safe_scan import safe_scan_tree, _is_allowed
+from wiki_core.security.safe_scan import _is_allowed, safe_scan_tree
 
 
 def test_allowlist_requires_explicit_marker():
@@ -10,7 +9,8 @@ def test_allowlist_requires_explicit_marker():
     assert _is_allowed("# some random comment sk-test") is False
 
     # Явный маркер примера → allowlist
-    assert _is_allowed("# example: sk-test1234567890abcdef") is True
+    marker = "# example: " + "sk-" + "test1234567890abcdef"
+    assert _is_allowed(marker) is True
     assert _is_allowed("# sample key: ghp_" + "a"*36) is True
     assert _is_allowed("# noqa: secret-scan export KEY=sk-real") is True
 

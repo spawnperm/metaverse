@@ -1,6 +1,5 @@
 """Тесты импорта сессий: извлечение находок, дедупликация."""
-from wiki_core.ingest.sessions import extract_findings, Finding
-from wiki_core.models import Finding as F
+from wiki_core.ingest.sessions import Finding, extract_findings
 
 
 def test_extract_finds_solution_pattern():

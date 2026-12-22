@@ -1,5 +1,4 @@
 """Тесты билдера индекса из markdown-дерева."""
-from pathlib import Path
 
 from wiki_core.index.builder import build_index, chunk_markdown, iter_markdown, search
 

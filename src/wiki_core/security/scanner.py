@@ -1,5 +1,6 @@
 """Сканер секретов: поиск literal ключей/токенов в файлах перед коммитом."""
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -23,10 +24,10 @@ SECRET_RULES: list[tuple[str, re.Pattern, str]] = [
     # --- Ключи и токены ---
     ("private-key-block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"), "critical"),
     ("jwt-token", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), "medium"),
-    ("generic-api-key", re.compile(r"(?:api[_-]?key|apikey)\s*[:=]\s*[\"'][A-Za-z0-9_\-]{20,}[\"']", re.I), "high"),
+    ("generic-api-key", re.compile(r"(?:api[_-]?key|apikey)\s*[:=]\s*[\"'][A-Za-z0-9_\-]{20,}[\"']", re.IGNORECASE), "high"),
     ("bearer-literal", re.compile(r"[\"']Bearer\s+[A-Za-z0-9._\-]{20,}[\"']"), "medium"),
     # --- URI с creds ---
-    ("credential-uri", re.compile(r"[a-z]+://[^/:\s]+:[^/@\s]+@[a-z0-9.-]+", re.I), "high"),
+    ("credential-uri", re.compile(r"[a-z]+://[^/:\s]+:[^/@\s]+@[a-z0-9.-]+", re.IGNORECASE), "high"),
 ]
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".index", ".venv", "venv"}

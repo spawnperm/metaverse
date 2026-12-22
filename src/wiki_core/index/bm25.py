@@ -1,5 +1,6 @@
 """BM25-индекс: чистая реализация без side-effects (легко тестировать)."""
 from __future__ import annotations
+
 import json
 import math
 from collections import Counter
@@ -56,7 +57,7 @@ class BM25Index:
         path.write_text(json.dumps(payload, ensure_ascii=False))
 
     @classmethod
-    def load(cls, path: Path) -> "BM25Index":
+    def load(cls, path: Path) -> BM25Index:
         data = json.loads(path.read_text())
         idx = cls(k1=data["k1"], b=data["b"])
         idx.chunks = [Chunk(**c) for c in data["chunks"]]

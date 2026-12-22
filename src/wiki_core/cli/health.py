@@ -1,12 +1,11 @@
 """CLI: проверка здоровья экосистемы. wiki-health [--wiki-root P] [--configs P] [--json]"""
 from __future__ import annotations
+
 import argparse
 import json
-import sys
 from pathlib import Path
 
 from ..health.checker import check_all
-from .colors import OK, CRIT, WARN, DIM
 
 
 def main() -> int:

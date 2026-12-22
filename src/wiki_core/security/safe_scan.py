@@ -14,9 +14,8 @@ import re
 import signal
 import sys
 from pathlib import Path
-from dataclasses import dataclass
 
-from .scanner import SECRET_RULES, SecretHit, ScanResult, _mask
+from .scanner import SECRET_RULES, ScanResult, SecretHit, _mask
 
 
 class RegexTimeoutError(Exception):
@@ -27,10 +26,10 @@ class RegexTimeoutError(Exception):
 # (документация, тестовые примеры, комментарии)
 ALLOWLIST_PATTERNS = [
     # Только ЯВНЫЕ маркеры примеров/тестов (не все комментарии!)
-    re.compile(r"#\s*(?:example|пример|test|демо|sample)[:\s]", re.I),
-    re.compile(r"# noqa: secret-scan", re.I),
+    re.compile(r"#\s*(?:example|пример|test|демо|sample)[:\s]", re.IGNORECASE),
+    re.compile(r"# noqa: secret-scan", re.IGNORECASE),
     # Code/docstring блоки с ключевыми словами "пример"/"example" внутри
-    re.compile(r"(?:```|\"\"\"|''').*?(?:пример|example|demo).*?(?:sk-|ghp_|AKIA)", re.S | re.I),
+    re.compile(r"(?:```|\"\"\"|''').*?(?:пример|example|demo).*?(?:sk-|ghp_|AKIA)", re.DOTALL | re.IGNORECASE),
 ]
 
 SCAN_TIMEOUT_SECONDS = 2  # максимум на файл
@@ -97,7 +96,7 @@ def safe_scan_tree(root: Path, timeout: int = SCAN_TIMEOUT_SECONDS, **kwargs) ->
     - строки в allowlist-контекстах игнорируются;
     - при timeout файл помечается как skipped (не fail).
     """
-    from .scanner import SKIP_DIRS, SCAN_EXTENSIONS
+    from .scanner import SCAN_EXTENSIONS, SKIP_DIRS
 
     result = ScanResult()
     skipped_files = []

@@ -7,8 +7,8 @@
 from __future__ import annotations
 
 import re
-from functools import lru_cache
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -98,7 +98,7 @@ def _do_parse_catalog(catalog_path: Path) -> AgentCatalog:
     catalog = AgentCatalog(source_path=str(catalog_path))
 
     # Ищем секцию сводной таблицы
-    table_match = re.search(r"## Сводная таблица\s*\n(.*?)(?=\n##|\Z)", text, re.S)
+    table_match = re.search(r"## Сводная таблица\s*\n(.*?)(?=\n##|\Z)", text, re.DOTALL)
     if not table_match:
         return catalog  # пустой каталог если секции нет
 
@@ -197,8 +197,8 @@ def check_repo_availability(repo_url: str, timeout: int = 5) -> tuple[bool, str]
     Не бросает исключений — сетевые ошибки превращаются в (False, reason).
     Использовать ОСОЗОЖНО: только явным запросом пользователя или в CI с rate-limit awareness.
     """
-    import urllib.request
     import urllib.error
+    import urllib.request
 
     # Извлекаем owner/repo из URL
     parts = repo_url.replace("https://github.com/", "").rstrip("/").split("/")

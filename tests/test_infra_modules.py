@@ -1,9 +1,15 @@
 """Тесты новой инфраструктуры v0.4.0-prep: exceptions, logging, расширенный сканер."""
 import logging
 
-from wiki_core.exceptions import (WikiCoreError, IndexError_, RecordParseError,
-                                   ConfigValidationError, SecretFoundError, AgentUnavailableError)
-from wiki_core.logging_setup import get_logger, setup_logging, log_operation
+from wiki_core.exceptions import (
+    AgentUnavailableError,
+    ConfigValidationError,
+    IndexError_,
+    RecordParseError,
+    SecretFoundError,
+    WikiCoreError,
+)
+from wiki_core.logging_setup import get_logger, log_operation, setup_logging
 from wiki_core.security import SECRET_RULES
 
 
@@ -62,7 +68,6 @@ def test_scanner_rules_grew_to_15():
 
 
 def test_new_rules_detect_samples():
-    from wiki_core.security.scanner import _mask
     samples = [
         ("anthropic-key", "sk-ant-" + "a" * 30),
         ("stripe-secret", "sk_live_" + "x" * 30),

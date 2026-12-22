@@ -1,10 +1,11 @@
 """CLI: автоимпорт находок из сессий агентов в черновики DRAFT-*.md"""
 from __future__ import annotations
+
 import argparse
 from datetime import date
 from pathlib import Path
 
-from ..ingest.sessions import scan_sessions, AGENT_SESSION_DIRS
+from ..ingest.sessions import AGENT_SESSION_DIRS, scan_sessions
 
 
 def write_drafts(findings, drafts_dir: Path) -> list[Path]:

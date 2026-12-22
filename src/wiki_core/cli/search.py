@@ -1,13 +1,13 @@
 """CLI: поиск по индексу. wiki-search 'запрос' [--top N] [--json]"""
 from __future__ import annotations
+
 import argparse
 import json
 import sys
 from pathlib import Path
 
 from ..index.builder import search
-
-from .colors import c as _c, OK, WARN, INFO, DIM
+from .colors import c as _c
 
 
 def main() -> int:

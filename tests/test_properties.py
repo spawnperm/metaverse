@@ -3,14 +3,15 @@
 Проверяют не конкретные примеры, а СВОЙСТВА которые должны выполняться
 для ЛЮБЫХ валидных входных данных. Ловит edge cases которые юнит-тесты пропускают.
 """
-from hypothesis import given, strategies as st, settings, assume
 import string
-
-from wiki_core.index.tokenizer import tokenize
-from wiki_core.index.bm25 import BM25Index
-from wiki_core.models import Chunk, SolutionRecord, Status
 from datetime import date
 
+from hypothesis import given
+from hypothesis import strategies as st
+
+from wiki_core.index.bm25 import BM25Index
+from wiki_core.index.tokenizer import tokenize
+from wiki_core.models import Chunk, SolutionRecord, Status
 
 # --- Tokenizer properties ---
 
@@ -75,7 +76,7 @@ def test_bm25_parameters_affect_ranking(k1, b):
 @given(st.text(min_size=5, max_size=100))
 def test_bm25_save_load_roundtrip_preserves_search(query_text):
     """После save→load поиск по тому же запросу даёт те же результаты."""
-    import tempfile, os
+    import tempfile
     from pathlib import Path
     
     idx = BM25Index()

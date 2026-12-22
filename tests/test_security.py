@@ -1,5 +1,5 @@
 """Тесты сканера секретов: все правила + маскировка + tree scan."""
-from wiki_core.security.scanner import SecretScanner, scan_tree, SECRET_RULES
+from wiki_core.security.scanner import SECRET_RULES, SecretScanner, scan_tree
 
 
 def _hit_for(line: str):
@@ -9,7 +9,6 @@ def _hit_for(line: str):
         def read_text(self, **kw): return line
         def __truediv__(self, _): return self
     # Прямая проверка правил на строке
-    import re
     for name, pattern, severity in SECRET_RULES:
         if pattern.search(line):
             hits.append((name, severity))

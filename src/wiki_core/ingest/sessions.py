@@ -4,10 +4,10 @@
 легко мокать в тестах, расширять новыми агентами без правки ядра.
 """
 from __future__ import annotations
+
 import glob
 import os
 import re
-from dataclasses import dataclass
 from pathlib import Path
 
 from ..models import Finding
@@ -22,11 +22,11 @@ AGENT_SESSION_DIRS: dict[str, str] = {
 
 # Паттерны находок: (regex, kind). Порядок важен — первые совпадения приоритетнее.
 FINDING_PATTERNS: list[tuple[re.Pattern, str]] = [
-    (re.compile(r"(?:решение|solution|fix|решил)[^\n]{10,200}", re.I), "решение"),
-    (re.compile(r"(?:оказалось|found|обнаружил|выяснил)[^\n]{10,200}", re.I), "факт"),
-    (re.compile(r"(?:работает|works|успешно|success)[^\n]{5,150}", re.I), "проверено"),
-    (re.compile(r"(?:не работает|fails|ошибк|error|failed)[^\n]{10,200}", re.I), "проблема"),
-    (re.compile(r"(?:команда|command|curl|npm|pip|git)[^\n]{10,250}", re.I), "команда"),
+    (re.compile(r"(?:решение|solution|fix|решил)[^\n]{10,200}", re.IGNORECASE), "решение"),
+    (re.compile(r"(?:оказалось|found|обнаружил|выяснил)[^\n]{10,200}", re.IGNORECASE), "факт"),
+    (re.compile(r"(?:работает|works|успешно|success)[^\n]{5,150}", re.IGNORECASE), "проверено"),
+    (re.compile(r"(?:не работает|fails|ошибк|error|failed)[^\n]{10,200}", re.IGNORECASE), "проблема"),
+    (re.compile(r"(?:команда|command|curl|npm|pip|git)[^\n]{10,250}", re.IGNORECASE), "команда"),
 ]
 
 MAX_SNIPPET = 300

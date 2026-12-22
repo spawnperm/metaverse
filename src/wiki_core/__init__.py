@@ -43,16 +43,36 @@ __all__ = [
     "check_api_stability", "StabilityReport",
 ]
 
-from .models import SolutionRecord, Chunk, Finding, Status
-from .exceptions import (WikiCoreError, IndexError_, RecordParseError,
-                         ConfigValidationError, SecretFoundError, AgentUnavailableError)
-from .index import BM25Index, build_index, search, chunk_markdown
-from .agents import (AgentCatalog, AgentInfo, parse_catalog, get_agent, find_relevant_solutions,
-                     validate_catalog_links, check_repo_availability)
-from .security import scan_tree, safe_scan_tree, SecretScanner, ScanResult, SECRET_RULES, SecretHit
-from .health import HealthReport, Check, check_all
-from .retro import RetroReport, RetroIssue, analyze_solutions, parse_record
+from .agents import (
+    AgentCatalog,
+    AgentInfo,
+    check_repo_availability,
+    find_relevant_solutions,
+    get_agent,
+    parse_catalog,
+    validate_catalog_links,
+)
+from .exceptions import (
+    AgentUnavailableError,
+    ConfigValidationError,
+    IndexError_,
+    RecordParseError,
+    SecretFoundError,
+    WikiCoreError,
+)
+from .health import Check, HealthReport, check_all
+from .index import BM25Index, build_index, chunk_markdown, search
 from .metrics import MetricsRegistry, get_metrics, reset_metrics
-from .versioning import Version, parse_version, get_version, is_compatible, check_api_stability, StabilityReport
+from .models import Chunk, Finding, SolutionRecord, Status
+from .retro import RetroIssue, RetroReport, analyze_solutions, parse_record
+from .security import SECRET_RULES, ScanResult, SecretHit, SecretScanner, safe_scan_tree, scan_tree
+from .versioning import (
+    StabilityReport,
+    Version,
+    check_api_stability,
+    get_version,
+    is_compatible,
+    parse_version,
+)
 
 __doc_summary__ = "Evolutionary knowledge base core for agent ecosystems"

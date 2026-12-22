@@ -33,7 +33,7 @@ class IndexManifest:
         path.write_text(json.dumps(payload, ensure_ascii=False))
 
     @classmethod
-    def load(cls, path: Path) -> "IndexManifest":
+    def load(cls, path: Path) -> IndexManifest:
         if not path.exists():
             return cls()
         try:

@@ -13,8 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install build twine
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: pip install build twine
       - name: Build package
         run: python3 -m build
       - name: Verify dist
@@ -29,4 +31,4 @@ jobs:
           files: dist/*
           generate_release_notes: true
           draft: false
-Prerelease: false
+          prerelease: false

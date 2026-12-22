@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from ..agents.catalog import parse_catalog, validate_catalog_links
-from .colors import OK, CRIT, WARN, INFO, DIM, BOLD
+from .colors import BOLD, CRIT, DIM, OK
 
 
 def main() -> int:

@@ -1,4 +1,4 @@
 """Модуль импорта находок из сессий внешних агентов."""
-from .sessions import scan_sessions, extract_findings, AGENT_SESSION_DIRS
+from .sessions import AGENT_SESSION_DIRS, extract_findings, scan_sessions
 
-__all__ = ["scan_sessions", "extract_findings", "AGENT_SESSION_DIRS"]
+__all__ = ["AGENT_SESSION_DIRS", "extract_findings", "scan_sessions"]

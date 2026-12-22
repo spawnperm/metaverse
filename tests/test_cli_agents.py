@@ -40,6 +40,7 @@ def test_cache_returns_same_object_on_repeated_calls():
 def test_cache_invalidates_on_file_change(tmp_path):
     """Изменение файла (mtime) инвалидирует кэш."""
     import time
+
     from wiki_core.agents.catalog import parse_catalog
     f = tmp_path / "cat.md"
     f.write_text("""## Сводная таблица
@@ -115,7 +116,7 @@ def test_dashboard_script_exists_and_executable():
 
 def test_dashboard_json_mode_structure():
     """--json режим выдаёт валидный JSON с ожидаемыми ключами."""
-    import subprocess, sys
+    import subprocess
     r = subprocess.run([str(Path(__file__).parent.parent / "scripts" / "dashboard.sh"), "--json"],
                        capture_output=True, text=True, cwd=str(Path(__file__).parent.parent))
     # Скрипт может частично работать без wiki — проверяем что JSON хотя бы парсится или ошибка понятна

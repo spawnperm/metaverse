@@ -1,8 +1,13 @@
 """Тесты модуля версионирования."""
 import pytest
 
-from wiki_core.versioning import (Version, parse_version, get_version,
-                                   is_compatible, check_api_stability)
+from wiki_core.versioning import (
+    Version,
+    check_api_stability,
+    get_version,
+    is_compatible,
+    parse_version,
+)
 
 
 def test_parse_valid_semver():

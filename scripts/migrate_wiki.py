@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Merge wiki: copy new entries without overwriting locally modified ones."""
-import os, shutil, filecmp, sys
+import filecmp
+import os
+import shutil
+import sys
+
+
 def merge(src, dst, dry=False):
     added=updated=skipped=0
     for root, dirs, files in os.walk(src):

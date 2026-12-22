@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from wiki_core.agents.catalog import AgentCatalog, AgentInfo, parse_catalog
+from wiki_core.agents.catalog import parse_catalog
 
 
 @pytest.fixture
@@ -163,6 +163,7 @@ def test_check_repo_availability_invalid_url():
 def test_check_repo_availability_real_github():
     """Online-check на реально существующий репо (integration, может упасть без сети)."""
     import pytest
+
     from wiki_core.agents.catalog import check_repo_availability
     # spawnperm/metaverse точно существует
     ok, msg = check_repo_availability("https://github.com/spawnperm/metaverse", timeout=10)

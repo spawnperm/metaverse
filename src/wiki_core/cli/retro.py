@@ -1,13 +1,11 @@
 """CLI: ретроспектива качества записей. wiki-retro [solutions_dir] [--save-report P]"""
 from __future__ import annotations
+
 import argparse
-import sys
 from pathlib import Path
 
 from ..retro.analyzer import analyze_solutions
-
-from .colors import c as _c, OK, WARN, CRIT
-
+from .colors import c as _c
 
 _KIND_LABEL = {"hypothesis": "ГИПОТЕЗА", "refuted_no_replacement": "ОПРОВЕРГНУТО", "stale_verified": "УСТАРЕЛО"}
 _KIND_COLOR = {"hypothesis": "33", "refuted_no_replacement": "31", "stale_verified": "35"}

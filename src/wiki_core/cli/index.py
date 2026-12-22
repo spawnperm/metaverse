@@ -1,5 +1,6 @@
 """CLI: построение BM25-индекса wiki. python3 -m wiki_core.cli.index [wiki_root] [--index-path PATH]"""
 from __future__ import annotations
+
 import argparse
 from pathlib import Path
 

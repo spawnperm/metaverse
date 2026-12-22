@@ -1,4 +1,4 @@
 """Модуль здоровья: проверка готовности экосистемы (агенты, wiki, индексы, ключи)."""
-from .checker import HealthReport, Check, check_all
+from .checker import Check, HealthReport, check_all
 
-__all__ = ["HealthReport", "Check", "check_all"]
+__all__ = ["Check", "HealthReport", "check_all"]

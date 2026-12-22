@@ -1,7 +1,6 @@
 """Тесты модуля здоровья."""
-from pathlib import Path
 
-from wiki_core.health.checker import check_all, check_wiki, check_api_key, check_configs
+from wiki_core.health.checker import check_all, check_api_key, check_configs, check_wiki
 
 
 def test_check_wiki_missing_dir(tmp_path):

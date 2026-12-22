@@ -51,6 +51,7 @@ def test_global_singleton_consistent():
 def test_search_increments_metrics():
     """Интеграция: search() увеличивает счётчик search_calls."""
     from pathlib import Path
+
     from wiki_core.index.builder import build_index, search
     reset_metrics()
     import tempfile

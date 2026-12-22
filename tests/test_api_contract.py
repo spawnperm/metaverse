@@ -6,8 +6,6 @@
 """
 import inspect
 
-import pytest
-
 
 def test_models_status_values():
     from wiki_core.models import Status
@@ -16,6 +14,7 @@ def test_models_status_values():
 
 def test_solution_record_fields_frozen():
     from dataclasses import fields, is_dataclass
+
     from wiki_core.models import SolutionRecord
     assert is_dataclass(SolutionRecord)
     names = {f.name for f in fields(SolutionRecord)}
@@ -37,21 +36,27 @@ def test_bm25_signatures():
 
 
 def test_builder_functions_exist():
-    from wiki_core.index.builder import build_index, search, chunk_markdown
+    from wiki_core.index.builder import build_index, chunk_markdown, search
     assert callable(build_index) and callable(search) and callable(chunk_markdown)
     # search возвращает list[tuple[Chunk, float]] — проверка через вызов на пустом индексе не нужна,
     # Contracts фиксируются типами в docs/api.md; здесь — только наличие и вызываемость
 
 
 def test_exceptions_hierarchy():
-    from wiki_core.exceptions import (WikiCoreError, IndexError_, RecordParseError,
-                                       ConfigValidationError, SecretFoundError, AgentUnavailableError)
+    from wiki_core.exceptions import (
+        AgentUnavailableError,
+        ConfigValidationError,
+        IndexError_,
+        RecordParseError,
+        SecretFoundError,
+        WikiCoreError,
+    )
     for exc in (IndexError_, RecordParseError, ConfigValidationError, SecretFoundError, AgentUnavailableError):
         assert issubclass(exc, WikiCoreError), f"{exc.__name__} должен наследовать WikiCoreError"
 
 
 def test_health_report_contract():
-    from wiki_core.health.checker import HealthReport, Check
+    from wiki_core.health.checker import Check, HealthReport
     r = HealthReport()
     assert hasattr(r, "healthy") and hasattr(r, "warnings") and hasattr(r, "render")
     c = Check(name="x", ok=True)
@@ -59,7 +64,7 @@ def test_health_report_contract():
 
 
 def test_logging_helpers():
-    from wiki_core.logging_setup import get_logger, setup_logging, log_operation
+    from wiki_core.logging_setup import get_logger, log_operation, setup_logging
     logger = get_logger("test.contract")
     assert logger.name == "test.contract"
     assert callable(setup_logging) and callable(log_operation)
@@ -75,7 +80,8 @@ def test_cli_colors_no_color_respected(monkeypatch):
     """NO_COLOR отключает цвет даже если TTY."""
     monkeypatch.setenv("NO_COLOR", "1")
     import importlib
-    import wiki_core.cli.colors as colors
+
+    from wiki_core.cli import colors
     importlib.reload(colors)
     assert not colors._USE_COLOR
     assert colors.c("31", "x") == "x"

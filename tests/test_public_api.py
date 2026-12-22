@@ -3,7 +3,6 @@
 Гарантия: все символы из __all__ импортируемы и являются callable/class.
 Удаление любого символа = breaking change = должен упасть этот тест.
 """
-import importlib
 
 import wiki_core
 

@@ -1,8 +1,8 @@
 """Тесты ретроспективы: парсинг записей и обнаружение проблем."""
-from datetime import date, timedelta
+from datetime import date
 
-from wiki_core.retro.analyzer import analyze_solutions, parse_record
 from wiki_core.models import Status
+from wiki_core.retro.analyzer import analyze_solutions, parse_record
 
 
 def _write_record(dirpath, number, title, status, rec_date, tags="a, b"):

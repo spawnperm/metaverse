@@ -1,5 +1,4 @@
 """Тесты BM25-индекса: добавление, поиск, персистентность."""
-import json
 
 from wiki_core.index.bm25 import BM25Index
 from wiki_core.models import Chunk

@@ -1,12 +1,10 @@
 """BM25 scale benchmarks: guards against performance degradation на больших индексах."""
-import tempfile
 import time
-from pathlib import Path
 
 import pytest
 
-from wiki_core.index.builder import build_index
 from wiki_core.index.bm25 import BM25Index
+from wiki_core.index.builder import build_index
 
 
 @pytest.fixture(scope="module")
