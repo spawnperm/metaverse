@@ -1,0 +1,285 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "wiki-core v0.11 — архитектура экосистемы агентов metaverse",
+  "locale": "ru",
+  "output": ".archify-output/metaverse-architecture.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/spawnperm/metaverse",
+   "provider": "github",
+   "revision": "99f4deb0bfc16de4dba240deb87dac8d5beb7b15"
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "agents-ext",
+   "type": "external",
+   "label": "Внешние агенты",
+   "sublabel": "dsh · pi · opencode · hermes",
+   "tag": "сессии JSONL",
+   "sources": [
+    {
+     "path": "src/wiki_core/ingest/sessions.py",
+     "line": 17,
+     "label": "AGENT_SESSION_DIRS"
+    }
+   ]
+  },
+  {
+   "id": "cli",
+   "type": "frontend",
+   "label": "CLI (6 команд)",
+   "sublabel": "wiki-index/search/import/retro/health/agents",
+   "tag": "entry points",
+   "sources": [
+    {
+     "path": "pyproject.toml",
+     "line": 30,
+     "label": "[project.scripts]"
+    }
+   ]
+  },
+  {
+   "id": "core",
+   "type": "backend",
+   "label": "wiki-core ядро",
+   "sublabel": "models · exceptions · config · metrics · plugins",
+   "sources": [
+    {
+     "path": "src/wiki_core/__init__.py",
+     "label": "публичный API __all__"
+    }
+   ]
+  },
+  {
+   "id": "index",
+   "type": "backend",
+   "label": "index — BM25",
+   "sublabel": "поиск · инкрементальная индексация по mtime",
+   "sources": [
+    {
+     "path": "src/wiki_core/index/builder.py",
+     "label": "build_index / search"
+    }
+   ]
+  },
+  {
+   "id": "catalog",
+   "type": "backend",
+   "label": "agents — каталог",
+   "sublabel": "parse_catalog · LRU-кэш 258× · валидация ссылок",
+   "sources": [
+    {
+     "path": "src/wiki_core/agents/catalog.py",
+     "label": "AgentCatalog"
+    },
+    {
+     "path": "docs/agents-catalog.md",
+     "label": "каталог 5 агентов"
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "type": "security",
+   "label": "security — сканер секретов",
+   "sublabel": "16 правил · pre-filter 2.5× · ReDoS-защита",
+   "sources": [
+    {
+     "path": "src/wiki_core/security/scanner.py",
+     "label": "SECRET_RULES ×16"
+    }
+   ]
+  },
+  {
+   "id": "health",
+   "type": "backend",
+   "label": "health — мониторинг",
+   "sublabel": "package · api-key · agents · wiki · configs",
+   "sources": [
+    {
+     "path": "src/wiki_core/health/checker.py",
+     "label": "check_all"
+    }
+   ]
+  },
+  {
+   "id": "retro",
+   "type": "backend",
+   "label": "retro — ретроспектива",
+   "sublabel": "гипотезы · устаревшие записи >180 дн.",
+   "sources": [
+    {
+     "path": "src/wiki_core/retro/analyzer.py",
+     "label": "analyze_solutions"
+    }
+   ]
+  },
+  {
+   "id": "ingest",
+   "type": "backend",
+   "label": "ingest — импорт сессий",
+   "sublabel": "извлечение находок → DRAFT-черновики",
+   "sources": [
+    {
+     "path": "src/wiki_core/ingest/sessions.py",
+     "label": "scan_sessions"
+    }
+   ]
+  },
+  {
+   "id": "wiki-db",
+   "type": "database",
+   "label": "LLM-Wiki ~/UnslothWiki/",
+   "sublabel": "solutions · playbook · practices · sources",
+   "tag": "markdown + BM25",
+   "sources": [
+    {
+     "path": "wiki/INDEX.md",
+     "label": "протокол ведения БЗ"
+    }
+   ]
+  },
+  {
+   "id": "ci",
+   "type": "cloud",
+   "label": "GitHub Actions CI",
+   "sublabel": "lint · security+pip-audit · test · release",
+   "sources": [
+    {
+     "path": ".github/workflows/ci.yml",
+     "label": "pipeline"
+    },
+    {
+     "path": ".github/workflows/release.yml",
+     "label": "авторелизы по тегам"
+    }
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Python-пакет wiki-core (src/wiki_core/)",
+   "wraps": [
+    "core",
+    "index",
+    "catalog",
+    "security",
+    "health",
+    "retro",
+    "ingest"
+   ]
+  },
+  {
+   "kind": "region",
+   "label": "Инфраструктура репозитория",
+   "wraps": [
+    "cli",
+    "ci"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "cli-index",
+   "from": "cli",
+   "to": "index",
+   "label": "wiki-index/search",
+   "variant": "emphasis"
+  },
+  {
+   "id": "cli-health",
+   "from": "cli",
+   "to": "health",
+   "label": "wiki-health"
+  },
+  {
+   "id": "cli-agents",
+   "from": "cli",
+   "to": "catalog",
+   "label": "wiki-agents"
+  },
+  {
+   "id": "cli-retro",
+   "from": "cli",
+   "to": "retro",
+   "label": "wiki-retro"
+  },
+  {
+   "id": "cli-import",
+   "from": "cli",
+   "to": "ingest",
+   "label": "wiki-import"
+  },
+  {
+   "id": "agents-to-ingest",
+   "from": "agents-ext",
+   "to": "ingest",
+   "label": "чтение сессий",
+   "variant": "dashed"
+  },
+  {
+   "id": "index-wiki",
+   "from": "index",
+   "to": "wiki-db",
+   "label": "BM25 index ↔ md",
+   "variant": "emphasis"
+  },
+  {
+   "id": "retro-wiki",
+   "from": "retro",
+   "to": "wiki-db",
+   "label": "анализ записей"
+  },
+  {
+   "id": "ingest-draft",
+   "from": "ingest",
+   "to": "wiki-db",
+   "label": "DRAFT-находки",
+   "variant": "dashed"
+  },
+  {
+   "id": "catalog-doc",
+   "from": "catalog",
+   "to": "wiki-db",
+   "label": "agents-catalog.md"
+  },
+  {
+   "id": "health-checks",
+   "from": "health",
+   "to": "catalog",
+   "label": "проверка каталога"
+  },
+  {
+   "id": "builder-metrics",
+   "from": "index",
+   "to": "core",
+   "label": "счётчики search_calls"
+  },
+  {
+   "id": "catalog-search",
+   "from": "catalog",
+   "to": "index",
+   "label": "find_relevant_solutions"
+  },
+  {
+   "id": "ci-gates",
+   "from": "ci",
+   "to": "security",
+   "label": "secret scan gate",
+   "variant": "security"
+  },
+  {
+   "id": "ci-tests",
+   "from": "ci",
+   "to": "core",
+   "label": "pytest 185+ тестов"
+  }
+ ]
+}
