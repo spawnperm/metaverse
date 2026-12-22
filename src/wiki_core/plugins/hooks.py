@@ -26,5 +26,5 @@ def emit_hook(point: HookPoint, **context: Any) -> None:
     for callback in registry.get_hooks(point.value):
         try:
             callback(**context)
-        except Exception:
-            pass  # Plugins should not crash the host; log instead in production
+        except Exception:  # noqa: S110, BLE001 — plugins must not crash host
+            pass
