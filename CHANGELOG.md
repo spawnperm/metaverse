@@ -14,6 +14,22 @@
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
 
+## [0.4.0-prep] — 2026-12-22
+
+### Добавлено
+- Governance: SECURITY.md (coordinated disclosure), CONTRIBUTING.md, CODE_OF_CONDUCT.md, .github/dependabot.yml.
+- `wiki_core.exceptions`: иерархия доменных ошибок (WikiCoreError + 5 подклассов).
+- `wiki_core.logging_setup`: конфигурируемое логирование (WIKI_LOG_LEVEL, JSON-режим; логи→stderr).
+- `wiki_core.cli.colors`: централизованный цвет с NO_COLOR/FORCE_COLOR/TTY + семантические константы.
+- Контракт-тесты (test_api_contract.py, 9 тестов) + тесты инфраструктуры (test_infra_modules.py, 9 тестов).
+- CI: mypy contract-check, scanner rules regression, NO_COLOR smoke test.
+- Сканер секретов: 9 → 15 правил (+Anthropic, GCP, Stripe, Discord, JWT, credential-uri, GitHub installation).
+- ADR-002 (централизация CLI-инфраструктуры); docs/api.md дополен; py.typed (PEP 561).
+
+### Изменено
+- health.checker интегрирован с logging; все CLI используют единый colors.
+- Версия bumped до 0.4.0.dev0.
+
 ## [0.3.0] — 2026-12-22
 
 ### Добавлено

@@ -7,12 +7,7 @@ from pathlib import Path
 
 from ..index.builder import search
 
-# ANSI-цвета только если stdout — TTY (доступность: не ломаем пайпы и скринридеры)
-_USE_COLOR = hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
-
-
-def _c(code: str, text: str) -> str:
-    return f"\033[{code}m{text}\033[0m" if _USE_COLOR else text
+from .colors import c as _c, OK, WARN, INFO, DIM
 
 
 def main() -> int:

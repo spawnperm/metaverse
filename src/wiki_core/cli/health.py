@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from ..health.checker import check_all
+from .colors import OK, CRIT, WARN, DIM
 
 
 def main() -> int:

@@ -5,14 +5,28 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SECRET_RULES: list[tuple[str, re.Pattern, str]] = [
+    # --- GitHub ---
     ("github-token", re.compile(r"ghp_[A-Za-z0-9]{36}"), "critical"),
     ("github-fine-grained", re.compile(r"github_pat_[A-Za-z0-9_]{82}"), "critical"),
+    ("github-installation", re.compile(r"ghs_[A-Za-z0-9]{36}"), "critical"),
+    # --- AI провайдеры ---
     ("openai-style-key", re.compile(r"sk-[A-Za-z0-9_-]{20,}"), "critical"),
+    ("anthropic-key", re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}"), "critical"),
+    # --- Облака ---
     ("aws-access-key", re.compile(r"AKIA[0-9A-Z]{16}"), "critical"),
-    ("generic-api-key", re.compile(r"(?:api[_-]?key|apikey)\s*[:=]\s*[\"'][A-Za-z0-9_\-]{20,}[\"']", re.I), "high"),
-    ("private-key-block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "critical"),
+    ("gcp-api-key", re.compile(r"AIza[0-9A-Za-z_-]{35}"), "high"),
+    # --- Платежи ---
+    ("stripe-secret", re.compile(r"[rs]k_live_[0-9a-zA-Z]{24,}"), "critical"),
+    # --- Мессенджеры ---
     ("slack-token", re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"), "high"),
+    ("discord-token", re.compile(r"[MN][A-Za-z_d]{23,}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}"), "high"),
+    # --- Ключи и токены ---
+    ("private-key-block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"), "critical"),
+    ("jwt-token", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), "medium"),
+    ("generic-api-key", re.compile(r"(?:api[_-]?key|apikey)\s*[:=]\s*[\"'][A-Za-z0-9_\-]{20,}[\"']", re.I), "high"),
     ("bearer-literal", re.compile(r"[\"']Bearer\s+[A-Za-z0-9._\-]{20,}[\"']"), "medium"),
+    # --- URI с creds ---
+    ("credential-uri", re.compile(r"[a-z]+://[^/:\s]+:[^/@\s]+@[a-z0-9.-]+", re.I), "high"),
 ]
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".index", ".venv", "venv"}

@@ -54,3 +54,31 @@ SECRET_RULES: list[(name, Pattern, severity)]       # severity: critical|high|me
 | `wiki-search QUERY [--top N] [--index-path P]` | | 0 ок / 1 индекс отсутствует |
 | `wiki-import [--agent X\|all] [--drafts-dir P] [--max-files N]` | | 0 |
 | `wiki-retro [solutions_dir] [--save-report P]` | | 0 чисто / 1 есть проблемы |
+
+
+## Модуль `wiki_core.exceptions` (v0.4.0 prep)
+| Класс | Поля | Наследование |
+|---|---|---|
+| `WikiCoreError` | — | базовый |
+| `IndexError_` | path:str, hint:str | WikiCoreError |
+| `RecordParseError` | path:str, missing:list[str] | WikiCoreError |
+| `ConfigValidationError` | path:str, reason:str | WikiCoreError |
+| `SecretFoundError` | hits_count:int, critical_count:int | WikiCoreError |
+| `AgentUnavailableError` | agent:str, available:list[str] | WikiCoreError |
+
+Контракт: каждое исключение несёт структурированные поля для диагностики без парсинга сообщения.
+
+## Модуль `wiki_core.logging_setup`
+```python
+get_logger(name="wiki_core") -> Logger       # именованный логгер
+setup_logging(level=None, json_format=False)  # настройка root logger; уровень из WIKI_LOG_LEVEL
+log_operation(logger, operation, **context)   # структурированный лог операции
+```
+Контракт: logs → stderr; данные/результаты → stdout (не ломают пайпы).
+
+## Модуль `wiki_core.cli.colors`
+```python
+c(code, text) -> str          # ANSI обёртка respecting NO_COLOR/FORCE_COLOR/TTY
+OK/WARN/CRIT/INFO/DIM/BOLD    # семантические функции (lambda t: c(code, t))
+```
+Контракт: при NO_COLOR=1 (любой код) все функции возвращают текст без escape-последовательностей.

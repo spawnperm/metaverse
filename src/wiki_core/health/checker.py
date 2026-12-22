@@ -6,11 +6,15 @@
 """
 from __future__ import annotations
 
+import logging
 import os
 import shutil
-import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from ..logging_setup import get_logger, log_operation
+
+logger = get_logger(__name__)
 
 
 @dataclass
@@ -97,10 +101,13 @@ def check_configs(configs_dir: Path) -> Check:
 
 
 def check_all(wiki_root: Path | None = None, configs_dir: Path | None = None) -> HealthReport:
+    logger.debug("начало health-check")
     report = HealthReport()
     report.checks.append(check_package())
     report.checks.append(check_api_key())
     report.checks.append(check_agents())
     report.checks.append(check_wiki(wiki_root or Path.home() / "UnslothWiki"))
     report.checks.append(check_configs(configs_dir or Path("configs")))
+    log_operation(logger, "health-check завершён",
+                  healthy=report.healthy, warnings=report.warnings, checks=len(report.checks))
     return report

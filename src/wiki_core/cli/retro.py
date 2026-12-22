@@ -6,11 +6,7 @@ from pathlib import Path
 
 from ..retro.analyzer import analyze_solutions
 
-_USE_COLOR = hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
-
-
-def _c(code: str, text: str) -> str:
-    return f"\033[{code}m{text}\033[0m" if _USE_COLOR else text
+from .colors import c as _c, OK, WARN, CRIT
 
 
 _KIND_LABEL = {"hypothesis": "ГИПОТЕЗА", "refuted_no_replacement": "ОПРОВЕРГНУТО", "stale_verified": "УСТАРЕЛО"}
