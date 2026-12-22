@@ -1,4 +1,5 @@
 """Configuration schemas with env override support."""
+
 import os
 
 from pydantic import BaseModel, Field, validator
@@ -9,28 +10,32 @@ class BM25Config(BaseModel):
     b: float = Field(default=0.75, gt=0, lt=1)
     epsilon: float = Field(default=0.25, ge=0, le=1)
 
+
 class ScannerConfig(BaseModel):
     timeout_sec: int = Field(default=30, ge=1, le=300)
     max_file_size_mb: int = Field(default=10, ge=1, le=100)
     exclude_patterns: list[str] = Field(default_factory=lambda: ["*.pyc", "__pycache__/*"])
 
+
 class ConfigSchema(BaseModel):
     """Main configuration with environment variable overrides."""
+
     bm25: BM25Config = Field(default_factory=BM25Config)
     scanner: ScannerConfig = Field(default_factory=ScannerConfig)
     log_level: str = Field(default="INFO")
-    
+
     @validator("log_level")
     def valid_log_level(cls, v):
         allowed = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
         if v.upper() not in allowed:
             raise ValueError(f"log_level must be one of {allowed}")
         return v.upper()
-    
+
     @classmethod
     def from_env(cls, prefix: str = "WIKI_"):
         """Load config from environment variables with WIKI_ prefix (pydantic v2)."""
         import json as _json
+
         cfg_dict: dict = {}
         fields = getattr(cls, "model_fields", None) or getattr(cls, "__fields__", {})
         for field_name in fields:
@@ -48,8 +53,10 @@ class ConfigSchema(BaseModel):
                     cfg_dict[field_name] = val
         return cls(**cfg_dict)
 
+
 class AgentCatalogEntry(BaseModel):
     """Agent catalog entry schema."""
+
     name: str = Field(..., min_length=1)
     role: str
     capabilities: list[str] = Field(default_factory=list)

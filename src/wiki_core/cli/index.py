@@ -9,7 +9,8 @@ from ..index.builder import build_index
 
 
 def main() -> int:
-    from wiki_core.schemas import WikiIndexRequest, IndexMode
+    from wiki_core.schemas import IndexMode, WikiIndexRequest
+
     parser = argparse.ArgumentParser(prog="wiki-index", description="Построить BM25-индекс wiki")
     parser.add_argument("wiki_root", nargs="?", default=str(Path.home() / "UnslothWiki"))
     parser.add_argument("--index-path", type=Path, default=None)
@@ -19,7 +20,7 @@ def main() -> int:
     # Валидация контракта через pydantic-схему (итерация API-contracts v0.12)
     try:
         req = WikiIndexRequest(root=args.wiki_root, mode=args.mode, max_workers=args.max_workers)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — pydantic validation errors surface as user-facing CONTRACT ERROR
         print(f"CONTRACT ERROR: {e}")
         return 2
     index = build_index(Path(req.root), args.index_path)
