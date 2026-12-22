@@ -55,6 +55,18 @@ graph TB
     style SafeScan fill:#ffcdd2
 ```
 
+## Текстовое описание схемы (для скринридеров)
+
+Диаграмма mermaid выше недоступна для скринридеров — ниже её текстовая альтернатива.
+
+Архитектура разделена на 4 слоя:
+1. **Публичный API (стабильный контракт)** — models.py (SolutionRecord, Chunk, Finding, Status) и exceptions.py (WikiCoreError + 5 подклассов).
+2. **Ядро бизнес-логики** — index (BM25), ingest (извлечение находок), retro (анализ решений), security (скан секретов), health (проверки).
+3. **CLI слой (entry points)** — wiki-index, wiki-search, wiki-retro, wiki-import, wiki-health; цвета через NO_COLOR/FORCE_COLOR.
+4. **Инфраструктура** — logging_setup (WIKI_LOG_LEVEL, JSON-режим), safe_scan (ReDoS-защита).
+
+Потоки: модели feeding ядро; ядро feeding CLI; исключения используются security/health; инфраструктура поддерживает ядро и CLI. Runtime-зависимости — только stdlib.
+
 ## Контракты между модулями
 
 | Поток | Вход | Выход | Гарантия |
