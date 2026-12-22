@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from ..retro.analyzer import analyze_solutions
+from . import cli_command
 from .colors import c as _c
 
 _KIND_LABEL = {
@@ -16,6 +17,7 @@ _KIND_LABEL = {
 _KIND_COLOR = {"hypothesis": "33", "refuted_no_replacement": "31", "stale_verified": "35"}
 
 
+@cli_command("retro")
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="wiki-retro", description="Ретроспектива качества записей wiki"

@@ -6,8 +6,10 @@ import argparse
 from pathlib import Path
 
 from ..index.builder import build_index
+from . import cli_command
 
 
+@cli_command("index")
 def main() -> int:
     from wiki_core.schemas import IndexMode, WikiIndexRequest
 

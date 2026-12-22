@@ -122,6 +122,33 @@ def check_agents_catalog(catalog_path: Path | None = None) -> Check:
         return Check("agents-catalog", False, f"ошибка парсинга каталога: {e}", "warn")
 
 
+def check_cli_availability() -> Check:
+    """Проверяет что все CLI entry points импортируются без ошибок.
+
+    Ловит сломанные установки/missing dependencies до того как пользователь
+    столкнётся с them при первом запуске wiki-* команды.
+    """
+    modules = [
+        "wiki_core.cli.index",
+        "wiki_core.cli.search",
+        "wiki_core.cli.retro",
+        "wiki_core.cli.health",
+        "wiki_core.cli.agents",
+        "wiki_core.cli.import_sessions",
+    ]
+    failed = []
+    for mod in modules:
+        try:
+            __import__(mod)
+        except Exception as e:
+            failed.append(f"{mod}: {e}")
+    if failed:
+        return Check(
+            "cli-availability", False, f"сломанные модули: {'; '.join(failed)}", "critical"
+        )
+    return Check("cli-availability", True, f"{len(modules)} CLI модулей импортируются")
+
+
 def check_all(wiki_root: Path | None = None, configs_dir: Path | None = None) -> HealthReport:
     logger.debug("начало health-check")
     report = HealthReport()
@@ -131,6 +158,7 @@ def check_all(wiki_root: Path | None = None, configs_dir: Path | None = None) ->
     report.checks.append(check_wiki(wiki_root or Path.home() / "UnslothWiki"))
     report.checks.append(check_configs(configs_dir or Path("configs")))
     report.checks.append(check_agents_catalog())
+    report.checks.append(check_cli_availability())
     log_operation(
         logger,
         "health-check завершён",

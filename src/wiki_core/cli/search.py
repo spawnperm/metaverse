@@ -8,9 +8,11 @@ import sys
 from pathlib import Path
 
 from ..index.builder import search
+from . import cli_command
 from .colors import c as _c
 
 
+@cli_command("search")
 def main() -> int:
     from wiki_core.schemas import SearchQuery
 

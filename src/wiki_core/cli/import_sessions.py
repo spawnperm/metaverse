@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from ..ingest.sessions import AGENT_SESSION_DIRS, scan_sessions
+from . import cli_command
 
 
 def write_drafts(findings, drafts_dir: Path) -> list[Path]:
@@ -40,6 +41,7 @@ def write_drafts(findings, drafts_dir: Path) -> list[Path]:
     return created
 
 
+@cli_command("import")
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="wiki-import", description="Импорт находок из сессий агентов"

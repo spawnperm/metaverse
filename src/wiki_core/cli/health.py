@@ -7,8 +7,10 @@ import json
 from pathlib import Path
 
 from ..health.checker import check_all
+from . import cli_command
 
 
+@cli_command("health")
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="wiki-health", description="Health-check экосистемы metaverse"

@@ -8,9 +8,11 @@ import sys
 from pathlib import Path
 
 from ..agents.catalog import parse_catalog, validate_catalog_links
+from . import cli_command
 from .colors import BOLD, CRIT, DIM, OK
 
 
+@cli_command("agents")
 def main() -> int:
     parser = argparse.ArgumentParser(prog="wiki-agents", description="Каталог автономных агентов")
     sub = parser.add_subparsers(dest="command")
