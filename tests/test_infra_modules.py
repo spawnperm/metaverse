@@ -93,3 +93,23 @@ def test_new_rules_detect_samples():
     for rule_name, sample in samples:
         assert rule_name in scanner_rules, f"правило {rule_name} отсутствует"
         assert scanner_rules[rule_name].search(sample), f"{rule_name} не детектит образец"
+
+
+def test_record_parse_error_carries_fields():
+    """RecordParseError сохраняет path и missing fields для диагностики."""
+    from wiki_core.exceptions import RecordParseError
+
+    e = RecordParseError("/wiki/solutions/001-test.md", ["Дата", "Статус"])
+    assert e.path == "/wiki/solutions/001-test.md"
+    assert e.missing == ["Дата", "Статус"]
+    assert "Дата" in str(e) and "Статус" in str(e)
+
+
+def test_config_validation_error_carries_reason():
+    """ConfigValidationError сохраняет path и reason для user-facing diagnostics."""
+    from wiki_core.exceptions import ConfigValidationError
+
+    e = ConfigValidationError("configs/opencode.json", "literal API key detected")
+    assert e.path == "configs/opencode.json"
+    assert e.reason == "literal API key detected"
+    assert "literal API key" in str(e)

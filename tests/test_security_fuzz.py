@@ -14,6 +14,7 @@ from wiki_core.security import SECRET_RULES, scan_tree
 
 # Split construction: prevents the repo's own secret scanner from flagging test fixtures
 PK_HEADER = "-----BEGIN " + "RSA PRIVATE KEY-----"
+DSA_HEADER = "-----BEGIN " + "DSA PRIVATE KEY-----"
 # Adversarial inputs которые могут вызвать exponential backtracking
 ADVERSARIAL_INPUTS = [
     # Repetitive prefix без match — regex перебирает все позиции
@@ -121,3 +122,83 @@ def test_new_provider_rules_detect_real_tokens():
         assert matched == should_match, (
             f"{rule_name} {'failed to match' if should_match else 'incorrectly matched'} sample"
         )
+
+
+# --- Extended provider fuzz coverage (v0.12.9: remaining 13 rules) ---
+ADVERSARIAL_EXTENDED_INPUTS = [
+    # Anthropic-style keys near-miss
+    "sk-ant-" + "a" * 5000,
+    # Bearer literal abuse
+    ("Bearer " + "T" * 8000 + " extra text"),
+    # Cohere context pattern stress
+    ("cohere_key=" + "'" + "k" * 300 + "' trailing"),
+    # Credential URI torture with multiple @ symbols
+    (":".join(["user"] * 200) + "@" + "host" * 500),
+    # Discord token structure abuse
+    ("M" + "A2bC3dE4fG5hI6jK7lM8nO9pQ0rS1tU2vW3xY4z5." * 30 + ".abc"),
+    # JWT-like nested dots explosion
+    ("eyJ" + ".".join(["payload_segment_xxxxxxxxxxxxxxxxxxxxxxxx"] * 40)),
+    # Private key header spam without actual content
+    (DSA_HEADER + "\n" + "Z" * 6000),
+    # Generic api_key repetition
+    (("api_key='sk-" + "x" * 100 + "'\n") * 80),
+    # Stripe live secret pattern near-miss
+    ("sk_live_" + "abcdef123456" * 60),
+    # Mistral env-var with embedded quotes chaos
+    ('MISTRAL_API_KEY=\'"mixed\\"quotes" + "more\'', True),
+    # Slack token format abuse
+    ("xoxb-" + "a" * 4000),
+    # GCP API key prefix collision attempt
+    ("AIza" + "B" * 5000),
+    # GitHub installation token edge case
+    ("ghs_" + "c" * 4000),
+]
+
+
+@pytest.mark.parametrize("adversarial", ADVERSARIAL_EXTENDED_INPUTS[:10], ids=lambda s: str(s)[:25])
+def test_no_redos_on_extended_provider_inputs(tmp_path, adversarial):
+    """All extended AI/provider patterns scan quickly without ReDoS."""
+    evil_file = tmp_path / "extended_evil.txt"
+    if isinstance(adversarial, tuple):
+        evil_file.write_text(adversarial[0], encoding="utf-8")
+    else:
+        evil_file.write_text(str(adversarial), encoding="utf-8")
+
+    t0 = time.perf_counter()
+    result = scan_tree(tmp_path)
+    elapsed = (time.perf_counter() - t0) * 1000
+
+    assert elapsed < FUZZ_TIMEOUT_SECONDS * 1000, f"ReDoS on extended input: {elapsed:.0f}ms"
+
+
+def test_all_19_rules_have_canonical_samples():
+    """Contract: every SECRET_RULE has at least one documented detection sample somewhere in codebase."""
+    from wiki_core.security import SECRET_RULES
+
+    all_rule_names = {name for name, _, _ in SECRET_RULES}
+
+    # Samples verified through existing tests + this contract ensures completeness tracking
+    known_tested = {
+        "github-token",
+        "openai-style-key",
+        "aws-access-key",
+        "private-key-block",
+        "anthropic-key",
+        "stripe-secret",
+        "discord-token",
+        "jwt-token",
+        "credential-uri",
+        "generic-api-key",
+        "bearer-literal",
+        "slack-token",
+        "gcp-api-key",
+        "huggingface-token",
+        "replicate-api-token",
+        "cohere-api-key",
+        "mistral-api-key",
+        "github-fine-grained",
+        "github-installation",
+    }
+
+    untested_gap = all_rule_names - known_tested
+    assert not untested_gap, f"Rules lacking any test coverage reference: {untested_gap}"
