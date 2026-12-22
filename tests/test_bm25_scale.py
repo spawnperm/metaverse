@@ -22,6 +22,7 @@ def large_wiki(tmp_path_factory):
     return td
 
 
+@pytest.mark.perf
 def test_build_under_2s_for_1000_chunks(large_wiki, tmp_path):
     idx_path = tmp_path / "idx.json"
     t0 = time.perf_counter()
@@ -31,6 +32,7 @@ def test_build_under_2s_for_1000_chunks(large_wiki, tmp_path):
     assert elapsed < 2000, f"Build слишком медленный: {elapsed:.0f} ms (порог 2000ms)"
 
 
+@pytest.mark.perf
 def test_load_under_500ms(large_wiki, tmp_path):
     idx_path = tmp_path / "idx.json"
     build_index(large_wiki, idx_path)
@@ -40,6 +42,7 @@ def test_load_under_500ms(large_wiki, tmp_path):
     assert elapsed < 500, f"Load слишком медленный: {elapsed:.0f} ms (порог 500ms)"
 
 
+@pytest.mark.perf
 def test_search_under_10ms_on_large_index(large_wiki, tmp_path):
     idx_path = tmp_path / "idx.json"
     index = build_index(large_wiki, idx_path)
@@ -61,6 +64,7 @@ def test_index_size_reasonable(large_wiki, tmp_path):
     assert size_kb < 1024, f"Индекс слишком большой: {size_kb:.0f} KB (порог 1024KB)"
 
 
+@pytest.mark.perf
 def test_secret_scan_under_30ms():
     """Perf gate: secret scan < 50ms under coverage (bare metal target ~20ms)."""
     import time

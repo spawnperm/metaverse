@@ -20,7 +20,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "pytest-cov", "ruff", "mypy", "hypothesis>=6"]
+dev = ["pytest>=7", "pytest-retry>=0.9", "pytest-cov", "ruff", "mypy", "hypothesis>=6"]
 
 [project.scripts]
 wiki-index = "wiki_core.cli.index:main"
@@ -36,6 +36,10 @@ where = ["src", "tools"]
 include = ["wiki_core*", "assistant_agent*"]
 
 [tool.pytest.ini_options]
+markers = [
+    "perf: performance regression tests (may be slow under coverage instrumentation)",
+    "slow: tests that take significant time",
+]
 testpaths = ["tests", "tools/assistant_agent/tests", "skills/repo-hygiene", "skills/github-api-commits", "skills/skill-creator", "skills/python-sandbox-execution"]
 python_files = ["test_*.py"]
 addopts = "-q --cov=wiki_core --cov-report=term-missing"
