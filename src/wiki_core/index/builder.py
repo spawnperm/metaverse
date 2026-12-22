@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..models import Chunk
 from .bm25 import BM25Index
+from ..metrics import get_metrics
 
 DEFAULT_INDEX_PATH = Path.home() / "UnslothWiki" / ".index" / "bm25.json"
 
@@ -53,6 +54,7 @@ def build_index(wiki_root: Path, index_path: Path | None = None) -> BM25Index:
 
 
 def search(query: str, top: int = 5, index_path: Path | None = None) -> list[tuple[Chunk, float]]:
+    get_metrics().increment("search_calls")
     target = index_path or DEFAULT_INDEX_PATH
     if not target.exists():
         raise FileNotFoundError(f"Индекс не найден: {target}. Сначала выполите build_index().")

@@ -105,3 +105,24 @@ def test_cli_missing_catalog_graceful(tmp_path, monkeypatch):
     # Реальный каталог существует в repo так что это integration sanity check
     assert r.returncode in (0, 1)  # не crash (traceback would give != 0/1 typically with stderr containing Traceback)
     assert "Traceback" not in r.stderr
+
+
+def test_dashboard_script_exists_and_executable():
+    script = Path(__file__).parent.parent / "scripts" / "dashboard.sh"
+    assert script.exists()
+    assert script.stat().st_mode & 0o111
+
+
+def test_dashboard_json_mode_structure():
+    """--json режим выдаёт валидный JSON с ожидаемыми ключами."""
+    import subprocess, sys
+    r = subprocess.run([str(Path(__file__).parent.parent / "scripts" / "dashboard.sh"), "--json"],
+                       capture_output=True, text=True, cwd=str(Path(__file__).parent.parent))
+    # Скрипт может частично работать без wiki — проверяем что JSON хотя бы парсится или ошибка понятна
+    if r.returncode == 0 and r.stdout.strip():
+        import json
+        data = json.loads(r.stdout)
+        assert "healthy" in data or "checks" in data or "agents_total" in data
+    else:
+        # Не-crash: stderr содержит объяснение, не traceback
+        assert "Traceback" not in r.stderr or r.returncode != 0

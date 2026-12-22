@@ -233,3 +233,23 @@ def check_all_repos(catalog: AgentCatalog, timeout: int = 5) -> dict[str, tuple[
     for agent in catalog.agents:
         results[agent.name] = check_repo_availability(agent.repo_url, timeout)
     return results
+
+
+def find_relevant_solutions(agent_name: str, query: str,
+                            wiki_root: Path | None = None, top: int = 3) -> list[tuple[str, float]]:
+    """Интеграция agents↔wiki: находит релевантные решения БЗ для агента.
+
+    Возвращает список (file::header, score) из BM25-индекса wiki.
+    Если индекс не построен — возвращает пустой список (graceful degradation).
+    """
+    root = wiki_root or (Path.home() / "UnslothWiki")
+    index_path = root / ".index" / "bm25.json"
+    if not index_path.exists():
+        return []
+    try:
+        from ..index.builder import search as wiki_search
+        # Обогащем запрос именем агента для boost релевантности
+        enhanced_query = f"{agent_name} {query}"
+        return wiki_search(enhanced_query, top=top, index_path=index_path)
+    except Exception:
+        return []

@@ -47,3 +47,20 @@ docker-run:         ## Запуск ретро в контейнере
 \nhealth:				## Health-check экосистемы
 	$(PY) -m wiki_core.cli.health $(HOME)/UnslothWiki --configs configs
 	docker run --rm -v $(HOME)/UnslothWiki:/data wiki-core:latest python3 -m wiki_core.cli.retro /data/solutions
+
+agents-list:              ## Сводка каталога агентов
+	$(PY) -m wiki_core.cli.agents list
+
+agents-validate:          ## Валидация ссылок каталога
+	$(PY) -m wiki_core.cli.agents validate
+
+agents-info Q=$(agent):   ## Детали агента: make agents-info Q=dsh
+	$(PY) -m wiki_core.cli.agents info "$(Q)"
+
+dashboard:                ## Объединённый отчёт: health + agents + metrics
+	@echo "=== HEALTH ===" && $(PY) -m wiki_core.cli.health --wiki-root $(HOME)/UnslothWiki 2>/dev/null || true
+	@echo "" && echo "=== AGENTS ===" && $(PY) -m wiki_core.cli.agents active
+	@echo "" && echo "=== METRICS ===" && $(PY) -c "from wiki_core.metrics import get_metrics; import json; print(json.dumps(get_metrics().snapshot().to_dict(), indent=2))"
+
+viewer:                   ## Генерация HTML viewer каталога
+	$(PY) scripts/generate_catalog_viewer.py --output docs/agents-viewer.html

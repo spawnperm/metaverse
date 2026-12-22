@@ -2,6 +2,20 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), семантическое версионирование.
 
+## [0.9.0] — 2026-12-22
+
+### Добавлено
+- **Явный публичный API** (`__all__`, 42 символа): models/exceptions/index/agents/security/health/retro/metrics/versioning — контракт для потребителей пакета; contract-тесты (5): importability, types, no duplicates, star-import, version match.
+- **Модуль `metrics`**: thread-safe MetricsRegistry (counters + durations с memory bound 100), global singleton, snapshot serialization; интегрирован в search(); 6 тестов incl integration.
+- **Agents↔wiki интеграция**: `find_relevant_solutions(agent_name, query)` — BM25-поиск по БЗ с обогащением запроса именем агента; graceful degradation без индекса.
+- **Dashboard** (`scripts/dashboard.sh`): объединённый отчёт health+agents+metrics в human-readable и --json режимах; fixed venv python resolution (абсолютный путь с fallback).
+- **Makefile targets**: agents-list, agents-validate, agents-info Q=name, dashboard, viewer.
+- **Контракт-фиксы экспортов**: index.chunk_markdown, health.Check, retro.RetroIssue/parse_record, agents.find_relevant_solutions добавлены в __init__ подмодулей.
+
+### Изменено
+- __init__.py переписан: полный docstring модулей + явный __all__ + eager imports публичного API
+- Версия bumped до стабильного 0.9.0
+
 ## [0.8.0] — 2026-12-22
 
 ### Добавлено
@@ -53,6 +67,20 @@
 - CI test-job: pytest по testpaths вместо только tests/ — навыки гоняются в матрице 3.10/3.12/3.13.
 - pyproject testpaths дополнены двумя новыми каталогами навыков.
 - README, шпаргалка навыков, реестр источников актуализированы.
+
+## [0.9.0] — 2026-12-22
+
+### Добавлено
+- **Явный публичный API** (`__all__`, 42 символа): models/exceptions/index/agents/security/health/retro/metrics/versioning — контракт для потребителей пакета; contract-тесты (5): importability, types, no duplicates, star-import, version match.
+- **Модуль `metrics`**: thread-safe MetricsRegistry (counters + durations с memory bound 100), global singleton, snapshot serialization; интегрирован в search(); 6 тестов incl integration.
+- **Agents↔wiki интеграция**: `find_relevant_solutions(agent_name, query)` — BM25-поиск по БЗ с обогащением запроса именем агента; graceful degradation без индекса.
+- **Dashboard** (`scripts/dashboard.sh`): объединённый отчёт health+agents+metrics в human-readable и --json режимах; fixed venv python resolution (абсолютный путь с fallback).
+- **Makefile targets**: agents-list, agents-validate, agents-info Q=name, dashboard, viewer.
+- **Контракт-фиксы экспортов**: index.chunk_markdown, health.Check, retro.RetroIssue/parse_record, agents.find_relevant_solutions добавлены в __init__ подмодулей.
+
+### Изменено
+- __init__.py переписан: полный docstring модулей + явный __all__ + eager imports публичного API
+- Версия bumped до стабильного 0.9.0
 
 ## [0.8.0] — 2026-12-22
 
