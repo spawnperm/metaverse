@@ -176,3 +176,28 @@ AgentCatalogEntry(name, capabilities, status)
 Валидация выполняется в трёх местах: unit-тест (`test_catalog_schema.py`, 4 теста включая negative cases),
 CI job agents-catalog-validation (шаг Schema validation), и опционально локально через
 `python3 -c "...validate(payload, schema)"`. Изменение формата каталога без обновления схемы уронит CI.
+
+
+## Формальный контракт CLI (OpenAPI v0.12.3+)
+
+`docs/openapi-cli.json` содержит machine-readable spec всех CLI entry points:
+
+### Структура контракта
+- **Commands**: wiki-index, wiki-search, wiki-health (минимум три core команды)
+- **Args**: типизированные параметры с default values и required flags
+- **Exit codes**: документированная семантика для каждого status code
+
+### Использование в CI
+```yaml
+# В agents-catalog-validation job или отдельном lint step:
+- name: Validate OpenAPI spec structure
+  run: python3 -c "import json; s=json.load(open('docs/openapi-cli.json')); assert len(s['x-cli-commands'])>=3"
+```
+
+### Интеграция с pydantic schemas
+CLI commands используют `wiki_core.schemas` для input validation через `SearchQuery`, `WikiIndexRequest`.  
+OpenAPI spec документирует внешний interface; schemas обеспечивают internal consistency между layers.
+
+### Генерация из source
+Скрипт `scripts/generate_openapi_spec.py` извлекает актуальные команды и их сигнатуры.  
+При добавлении новой CLI команды → regenerate + update tests/test_openapi_contract.py.
