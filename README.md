@@ -1,7 +1,7 @@
 # Metaverse — общая экосистема агентов Unsloth Studio
 ## 🏆 Статус проекта
 
-![CI](https://img.shields.io/badge/CI-GREEN-brightgreen) ![Release](https://img.shields.io/badge/release-v0.10.5-blue) ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+![CI](https://img.shields.io/badge/CI-GREEN-brightgreen) ![Release](https://img.shields.io/badge/release-v0.11.0-blue) ![Security](https://img.shields.io/badge/security-pip--audit-orange) ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
 **Полный pipeline working**: commit → lint (ruff+mypy) → security-scan → tests (3.12/3.13) → benchmark → integration → agents-catalog-validation → package → GitHub Release with assets.
 
