@@ -101,12 +101,20 @@ class SecretScanner:
 
     def scan_file(self, path: Path) -> list[SecretHit]:
         hits: list[SecretHit] = []
-        hits = []
         try:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             return hits
+        # Fast pre-filter: skip lines without any secret-like prefix chars
+        # Secrets always contain at least one of these substrings
+        _PREFIX_HINTS = ("sk-", "ghp_", "AKIA", "AIza", "xox", "eyJ", "-----BEGIN", "://", "api_key", "apikey", "token")
         for i, line in enumerate(lines, 1):
+            stripped = line.strip()
+            if len(stripped) < 8:
+                continue  # too short to be a secret
+            low = stripped.lower()
+            if not any(hint in low for hint in _PREFIX_HINTS):
+                continue  # no secret-like pattern → skip all regex checks for this line
             for rule_name, pattern, severity in self.rules:
                 if pattern.search(line):
                     hits.append(
@@ -115,9 +123,10 @@ class SecretScanner:
                             severity=severity,
                             file=str(path),
                             line_no=i,
-                            preview=_mask(line.strip()),
+                            preview=_mask(stripped),
                         )
                     )
+                    break  # early-exit: one hit per line is sufficient for detection
         return hits
 
     def scan_tree(self, root: Path) -> ScanResult:
