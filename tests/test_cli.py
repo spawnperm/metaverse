@@ -9,7 +9,7 @@ import pytest
 
 def _run(module_args, cwd=None):
     return subprocess.run(
-        [sys.executable, "-m"] + module_args, capture_output=True, text=True, cwd=cwd
+        [sys.executable, "-m"] + module_args, capture_output=True, text=True, cwd=cwd, check=False
     )
 
 

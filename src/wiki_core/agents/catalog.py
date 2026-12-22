@@ -155,7 +155,7 @@ def get_agent(name: str, catalog_path: Path | None = None) -> AgentInfo | None:
     try:
         catalog = parse_catalog(path)
         return catalog.by_name(name)
-    except (FileNotFoundError, Exception):
+    except Exception:
         return None
 
 

@@ -43,7 +43,7 @@ def test_comparison_operators():
 
     assert v1 < v2
     assert v2 < v3
-    assert v1 <= v1  # noqa: PLR0124 — testing reflexivity of <= operator
+    assert v1 <= Version(1, 0, 0)  # рефлексивность <= на равных версиях
     assert v3 > v1
     assert v1 >= Version(0, 9, 9)
 

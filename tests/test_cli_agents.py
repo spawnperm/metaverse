@@ -10,7 +10,10 @@ import pytest
 
 def _run(*args):
     return subprocess.run(
-        [sys.executable, "-m", "wiki_core.cli.agents", *args], capture_output=True, text=True
+        [sys.executable, "-m", "wiki_core.cli.agents", *args],
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -136,6 +139,7 @@ def test_dashboard_json_mode_structure():
         capture_output=True,
         text=True,
         cwd=str(Path(__file__).parent.parent),
+        check=False,
     )
     # Скрипт может частично работать без wiki — проверяем что JSON хотя бы парсится или ошибка понятна
     if r.returncode == 0 and r.stdout.strip():

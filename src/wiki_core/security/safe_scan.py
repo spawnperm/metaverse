@@ -130,9 +130,9 @@ def safe_scan_tree(root: Path, timeout: int = SCAN_TIMEOUT_SECONDS, **kwargs) ->
         except RegexTimeoutError as e:
             skipped_files.append((str(path), str(e)))
             # Не добавляем в hits — это не секрет, а проблема производительности
-        except Exception:
-            # Другие ошибки (права доступа и т.п.) — тоже пропускаем молча
-            pass
+        except OSError as e:
+            # Ошибки доступа/чтения — помечаем файл пропущенным (не fail)
+            skipped_files.append((str(path), f"error: {e}"))
 
     # Логируем пропущенные файлы (для отладки медленных regex)
     if skipped_files and kwargs.get("verbose"):
