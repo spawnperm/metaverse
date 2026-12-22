@@ -2,32 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wiki-core CLI API Contract",
-    "version": "0.12.3",
-    "description": "Formal contract for CLI entry points with typed inputs/outputs"
+    "version": "0.12.8",
+    "description": "Auto-generated formal contract for CLI entry points via live argparse introspection"
   },
   "paths": {},
   "components": {
     "schemas": {
-      "CLICommandSpec": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "args": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ArgSpec"
-            }
-          },
-          "exit_codes": {
-            "type": "object"
-          }
-        }
-      },
       "ArgSpec": {
         "type": "object",
         "properties": {
@@ -38,17 +18,26 @@
             "enum": [
               "string",
               "integer",
+              "number",
               "boolean",
               "path"
             ]
           },
           "required": {
-            "type": "boolean",
-            "default": false
+            "type": "boolean"
           },
           "default": {},
           "help": {
             "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -57,60 +46,239 @@
   "x-cli-commands": [
     {
       "name": "wiki-index",
-      "description": "Build or update BM25 index from markdown wiki tree",
+      "description": "Построить или обновить BM25 индекс из markdown wiki",
       "args": [
         {
-          "name": "root",
+          "name": "wiki_root",
           "type": "string",
-          "default": "~/UnslothWiki",
-          "help": "Wiki root directory"
+          "required": false,
+          "default": "/home/mirovisor/Документы/Unsloth Studio/Projects/project-9bb6a6bc/sandbox/UnslothWiki",
+          "help": ""
         },
         {
           "name": "--index-path",
-          "type": "path",
+          "type": "string",
+          "required": false,
           "default": null,
-          "help": "Custom index location"
+          "help": ""
+        },
+        {
+          "name": "--max-workers",
+          "type": "integer",
+          "required": false,
+          "default": 4,
+          "help": "1..16"
+        },
+        {
+          "name": "--mode",
+          "type": "string",
+          "required": false,
+          "default": "full",
+          "help": "",
+          "choices": [
+            "full",
+            "incremental",
+            "force"
+          ]
+        },
+        {
+          "name": "--json",
+          "type": "string",
+          "required": false,
+          "default": false,
+          "help": "Машинно-читаемый JSON-вывод для скриптов/CI",
+          "action": "store_true"
         }
       ],
       "exit_codes": {
         "0": "Success",
-        "non-zero": "Error during indexing"
+        "1": "Error/degraded",
+        "2": "Contract validation failure"
       }
     },
     {
       "name": "wiki-search",
-      "description": "BM25 search across indexed chunks",
+      "description": "BM25 поиск по проиндексированным чанкам",
       "args": [
         {
           "name": "query",
           "type": "string",
           "required": true,
-          "help": "Search query"
+          "default": null,
+          "help": "поисковый запрос"
         },
         {
           "name": "--top",
           "type": "integer",
+          "required": false,
           "default": 5,
-          "help": "Max results"
+          "help": "максимум результатов (default: 5)"
+        },
+        {
+          "name": "--index-path",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "help": ""
         },
         {
           "name": "--json",
-          "action": "store_true",
-          "help": "Machine-readable output"
+          "type": "string",
+          "required": false,
+          "default": false,
+          "help": "машинно-читаемый JSON-вывод",
+          "action": "store_true"
         }
       ],
       "exit_codes": {
-        "0": "Results found or empty set",
-        "1": "Index missing/error"
+        "0": "Success",
+        "1": "Error/degraded",
+        "2": "Contract validation failure"
       }
     },
     {
       "name": "wiki-health",
-      "description": "System health check across all subsystems",
-      "args": [],
+      "description": "Health-check всех подсистем экосистемы",
+      "args": [
+        {
+          "name": "--wiki-root",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "help": ""
+        },
+        {
+          "name": "--configs",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "help": ""
+        },
+        {
+          "name": "--json",
+          "type": "string",
+          "required": false,
+          "default": false,
+          "help": "машинно-читаемый вывод",
+          "action": "store_true"
+        }
+      ],
       "exit_codes": {
-        "0": "All checks passed",
-        "1": "Degraded state detected"
+        "0": "Success",
+        "1": "Error/degraded",
+        "2": "Contract validation failure"
+      }
+    },
+    {
+      "name": "wiki-retro",
+      "description": "Ретроспектива качества записей solutions/",
+      "args": [
+        {
+          "name": "solutions_dir",
+          "type": "string",
+          "required": false,
+          "default": "/home/mirovisor/Документы/Unsloth Studio/Projects/project-9bb6a6bc/sandbox/UnslothWiki/solutions",
+          "help": ""
+        },
+        {
+          "name": "--save-report",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "help": "сохранить текстовый отчёт в файл"
+        },
+        {
+          "name": "--quiet",
+          "type": "string",
+          "required": false,
+          "default": false,
+          "help": "только exit code (для CI)",
+          "action": "store_true"
+        },
+        {
+          "name": "--json",
+          "type": "string",
+          "required": false,
+          "default": false,
+          "help": "машинно-читаемый JSON-отчёт",
+          "action": "store_true"
+        }
+      ],
+      "exit_codes": {
+        "0": "Success",
+        "1": "Error/degraded",
+        "2": "Contract validation failure"
+      }
+    },
+    {
+      "name": "wiki-agents",
+      "description": "Работа с каталогом агентов (list/info/validate/active)",
+      "args": [
+        {
+          "name": "command",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "help": "",
+          "choices": [
+            "list",
+            "info",
+            "validate",
+            "active"
+          ]
+        }
+      ],
+      "exit_codes": {
+        "0": "Success",
+        "1": "Error/degraded",
+        "2": "Contract validation failure"
+      }
+    },
+    {
+      "name": "wiki-import",
+      "description": "Импорт находок из сессий внешних агентов",
+      "args": [
+        {
+          "name": "--agent",
+          "type": "string",
+          "required": false,
+          "default": "all",
+          "help": "",
+          "choices": [
+            "pi",
+            "dsh",
+            "opencode",
+            "hermes",
+            "all"
+          ]
+        },
+        {
+          "name": "--drafts-dir",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "help": ""
+        },
+        {
+          "name": "--max-files",
+          "type": "integer",
+          "required": false,
+          "default": 20,
+          "help": ""
+        },
+        {
+          "name": "--json",
+          "type": "string",
+          "required": false,
+          "default": false,
+          "help": "Машинно-читаемый JSON-вывод",
+          "action": "store_true"
+        }
+      ],
+      "exit_codes": {
+        "0": "Success",
+        "1": "Error/degraded",
+        "2": "Contract validation failure"
       }
     }
   ]

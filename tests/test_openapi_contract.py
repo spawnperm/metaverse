@@ -24,17 +24,23 @@ def test_openapi_spec_valid():
 
 
 def test_arg_types_match_implementation():
-    """Проверяем что type annotations в spec согласованы с argparse definitions."""
+    """Type annotations в spec согласованы с live argparse introspection (v0.12.8+)."""
     spec = json.loads((ROOT / "docs" / "openapi-cli.json").read_text())
 
-    # Index command should have string root arg
+    # Index: positional wiki_root should be string typed
     index_cmd = next(c for c in spec["x-cli-commands"] if c["name"] == "wiki-index")
-    root_arg = next(a for a in index_cmd["args"] if a["name"] == "root")
-    assert root_arg["type"] == "string"
+    root_candidates = [a for a in index_cmd["args"] if "root" in a["name"].lower()]
+    assert root_candidates, (
+        f"No root arg found in index spec: {[a['name'] for a in index_cmd['args']]}"
+    )
+    assert root_candidates[0]["type"] in ("string", "path"), (
+        f"Root arg wrong type: {root_candidates[0]}"
+    )
 
-    # Search should have required query param
+    # Search: query param must exist and be required
     search_cmd = next(c for c in spec["x-cli-commands"] if c["name"] == "wiki-search")
-    query_arg = next(a for a in search_cmd["args"] if a["name"] == "query")
+    query_arg = next((a for a in search_cmd["args"] if a["name"] == "query"), None)
+    assert query_arg is not None, "wiki-search missing query arg"
     assert query_arg.get("required") is True or query_arg["type"] == "string"
 
 
@@ -44,3 +50,28 @@ def test_exit_codes_documented():
     for cmd in spec["x-cli-commands"]:
         assert "exit_codes" in cmd, f"{cmd['name']} lacks exit_codes documentation"
         assert len(cmd["exit_codes"]) >= 1
+
+
+def test_spec_reflects_current_json_flags():
+    """OpenAPI spec содержит --json для всех команд которые его поддерживают (v0.12.7+)."""
+    import json as _json
+
+    spec_path = ROOT / "docs" / "openapi-cli.json"
+    assert spec_path.exists(), "Regenerate with: python3 scripts/generate_openapi_spec.py"
+
+    spec = _json.loads(spec_path.read_text())
+    commands = {c["name"]: c for c in spec.get("x-cli-commands", [])}
+
+    # Команды гарантированно имеющие --json на top level (не subcommands)
+    expected_json_commands = {
+        "wiki-index",
+        "wiki-search",
+        "wiki-health",
+        "wiki-retro",
+        "wiki-import",
+    }
+
+    for cmd_name in expected_json_commands:
+        assert cmd_name in commands, f"{cmd_name} отсутствует в spec"
+        arg_names = {a["name"] for a in commands[cmd_name].get("args", [])}
+        assert "--json" in arg_names, f"{cmd_name} должен иметь --json в spec но не имеет"
