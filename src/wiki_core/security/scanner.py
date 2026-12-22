@@ -26,6 +26,18 @@ SECRET_RULES: list[tuple[str, re.Pattern, str]] = [
         re.compile(r"[MN][A-Za-z_d]{23,}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}"),
         "high",
     ),
+    # --- AI/ML providers (v0.12.6 addition after audit found gaps) ---
+    ("huggingface-token", re.compile(r"hf_[A-Za-z0-9]{34,}"), "critical"),
+    ("replicate-api-token", re.compile(r"r8_[A-Za-z0-9]{40,}"), "critical"),
+    ("cohere-api-key", re.compile(r"[A-Za-z0-9]{40}(?=[\s'\"]*cohere)", re.IGNORECASE), "high"),
+    (
+        "mistral-api-key",
+        re.compile(
+            r"(?:MISTRAL_API_KEY|mistral[_-]?api[_-]?key)\s*[:=]\s*[\"'][A-Za-z0-9_\-]{20,}[\"']",
+            re.IGNORECASE,
+        ),
+        "high",
+    ),
     # --- Ключи и токены ---
     (
         "private-key-block",
@@ -123,6 +135,10 @@ class SecretScanner:
             "rk_live",
             "sk_live",
             "discord",
+            "hf_",
+            "r8_",
+            "cohere",
+            "mistral",
         )
         for i, line in enumerate(lines, 1):
             stripped = line.strip()

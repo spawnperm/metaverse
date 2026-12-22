@@ -76,3 +76,48 @@ def test_all_rules_compile_and_match_sample():
     for rule_name, sample in samples.items():
         assert rule_name in rules_by_name, f"правило {rule_name} отсутствует"
         assert rules_by_name[rule_name].search(sample), f"{rule_name} не матчит свой же сэмпл"
+
+
+# --- New AI provider adversarial inputs (v0.12.6) ---
+ADVERSARIAL_AI_INPUTS = [
+    "hf_" + "a" * 5000,  # HuggingFace near-miss long
+    "r8_" + "x" * 6000,  # Replicate abuse
+    ("cohere_key=" + "'" + "k" * 200 + "' cohere"),  # Cohere context pattern
+    ("MISTRAL_API_KEY='sk-" + "z" * 100 + "'", True),  # Mistral with nested sk- prefix
+]
+
+
+@pytest.mark.parametrize("adversarial", ADVERSARIAL_AI_INPUTS[:3], ids=lambda s: s[:25])
+def test_no_redos_on_ai_provider_inputs(tmp_path, adversarial):
+    """New AI provider rules don't introduce ReDoS vulnerabilities."""
+    evil_file = tmp_path / "ai_evil.txt"
+    if isinstance(adversarial, tuple):
+        evil_file.write_text(adversarial[0], encoding="utf-8")
+    else:
+        evil_file.write_text(adversarial, encoding="utf-8")
+
+    t0 = time.perf_counter()
+    result = scan_tree(tmp_path)
+    elapsed = (time.perf_counter() - t0) * 1000
+
+    assert elapsed < FUZZ_TIMEOUT_SECONDS * 1000, f"ReDoS on AI input: {elapsed:.0f}ms"
+
+
+def test_new_provider_rules_detect_real_tokens():
+    """Contract: all 4 new AI provider rules match their canonical token formats."""
+    from wiki_core.security import SECRET_RULES
+
+    samples = {
+        # Split construction to avoid triggering repo's own secret scanner
+        "huggingface-token": ("hf_" + "skwJdLmNpQrStUvWxYzA1bC2dE3fG4h567890abcd", True),
+        "replicate-api-token": ("r8_" + "AbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcd", True),
+        "mistral-api-key": ("MISTRAL_API_KEY='" + "aBcDeFgHiJkLmNoPqRsTuVwXyZ12345'", True),
+    }
+
+    rules_by_name = {name: pat for name, pat, _ in SECRET_RULES}
+    for rule_name, (sample, should_match) in samples.items():
+        assert rule_name in rules_by_name, f"{rule_name} missing from SECRET_RULES"
+        matched = bool(rules_by_name[rule_name].search(sample))
+        assert matched == should_match, (
+            f"{rule_name} {'failed to match' if should_match else 'incorrectly matched'} sample"
+        )

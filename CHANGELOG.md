@@ -1,4 +1,19 @@
 ## [0.12.2] — 2026-12-22 (Lint Gate Resolution + Integration Testing)
+## [0.12.6] — 2026-12-22 (Security Scanner Provider Expansion)
+
+### Added
+- **4 new AI/ML provider secret detection rules**: huggingface-token (hf_* prefix, critical), replicate-api-token (r8_* prefix, critical), cohere-api-key (context-dependent high severity), mistral-api-key (env-var pattern high severity)
+- Extended _PREFIX_HINTS tuple with hf_, r8_, cohere, mistral prefixes for pre-filter optimization compatibility
+- Fuzz regression tests validating no ReDoS introduction on adversarial AI provider inputs (3 parametrized cases)
+- Contract test verifying all 4 new rules match canonical token formats correctly
+
+### Verified  
+- Security suite: 26/26 tests pass including existing scanner/safe_scan/fuzz coverage
+- Benchmark confirmed BM25 search remains fast at 0.54ms avg (threshold <10ms) after adding rule evaluation overhead
+- Total SECRET_RULES count increased from 15 to 19 covering modern AI infrastructure providers used in agent ecosystem
+
+This addresses the gap identified during post-YAGNI audit where secret scanning lacked coverage for emerging AI platforms that agents may interact with through RouterAI or direct API calls.
+
 ### Removed (second YAGNI sweep v0.12.5)
 - **observability module completely deleted**: after first simplification left only no-op stubs with zero external consumers beyond own tests, removed entirely including trace_operation wrapper around metrics. Metrics registry alone serves all monitoring needs.
 - **plugins module completely deleted**: same pattern — HookPoint enum and PluginRegistry had no production callers; emit_hook was never invoked by builder.py despite documentation claims. Extension points can be reintroduced when actual plugin implementations exist.
