@@ -195,3 +195,34 @@ python3 scripts/migrate_wiki.py ./wiki ~/UnslothWiki           # выполни�
 ```
 
 После обновления перестройте индекс: `python3 ~/UnslothWiki/build_index.py`
+
+## Архитектура модулей (v0.12+)
+
+```
+src/wiki_core/
+├── agents/          # Каталог агентов: parse_catalog, LRU cache 258×, link validation
+├── cli/             # 6 CLI commands: index/search/import/retro/health/agents
+├── config/          # WikiConfig dataclass + env overrides (WIKICORE_* prefix)
+├── health/          # Health checks: package/api-key/agents/wiki/configs/catalog
+├── index/           # BM25 search + incremental indexing (mtime manifest)
+├── ingest/          # Agent session import → DRAFT findings extraction
+├── metrics/         # Thread-safe counters/durations registry (search_calls etc.)
+├── observability/   # TraceContext tracing + HealthSignal emission (NEW v0.12)
+├── plugins/         # Plugin registry + HookPoint enum (7 extension points)
+├── retro/           # Solution record analysis: hypotheses/stale detection
+├── schemas/         # Pydantic v2 API contracts + ConfigSchema.unified() bridge
+├── security/        # Secret scanner (16 rules) + safe_scan ReDoS protection
+├── models.py        # Domain models: SolutionRecord, Chunk, Finding, Status
+├── exceptions.py    # Hierarchical domain errors with structured fields
+├── versioning.py    # Semver parsing/comparison + stability reports
+└── logging_setup.py # Configurable logging (WIKI_LOG_LEVEL, JSON mode)
+```
+
+### Observability quick start
+```python
+from wiki_core.observability import trace_operation, emit_signal, HealthSignal, SignalType
+
+with trace_operation("my_task", user_id="u123"):  # auto-sanitized metadata
+    emit_signal(HealthSignal(type=SignalType.SEARCH_EXECUTED, timestamp=time.time(), payload={}))
+# Set WIKI_OBSERVABILITY=0 to disable tracing overhead (~30% faster hot paths)
+```
