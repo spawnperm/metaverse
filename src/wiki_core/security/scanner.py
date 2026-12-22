@@ -100,6 +100,7 @@ class SecretScanner:
         self.skip_dirs = skip_dirs or SKIP_DIRS
 
     def scan_file(self, path: Path) -> list[SecretHit]:
+        hits: list[SecretHit] = []
         hits = []
         try:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()

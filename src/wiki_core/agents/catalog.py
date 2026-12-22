@@ -268,6 +268,8 @@ def find_relevant_solutions(
 
         # Обогащем запрос именем агента для boost релевантности
         enhanced_query = f"{agent_name} {query}"
-        return wiki_search(enhanced_query, top=top, index_path=index_path)
+        raw_results = wiki_search(enhanced_query, top=top, index_path=index_path)
+        # Конвертируем Chunk tuples → (file::header, score) согласно контракту
+        return [(f"{chunk.file}::{chunk.header}", score) for chunk, score in raw_results]
     except Exception:
         return []
