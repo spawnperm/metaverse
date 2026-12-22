@@ -194,18 +194,21 @@ class TestCLIImportSessionsDirectCall:
         drafts.mkdir()
 
         # Patch AGENT_SESSION_DIRS чтобы указывать на нашу тестовую директорию
-        with patch(
-            "wiki_core.ingest.sessions.AGENT_SESSION_DIRS", {"test-agent": str(fake_session_dir)}
-        ):
-            with patch.object(
+        with (
+            patch(
+                "wiki_core.ingest.sessions.AGENT_SESSION_DIRS",
+                {"test-agent": str(fake_session_dir)},
+            ),
+            patch.object(
                 os.sys,
                 "argv",
                 ["wiki-import", "--agent", "test-agent", "--drafts-dir", str(drafts)],
-            ):
-                try:
-                    cli_import.main()
-                except SystemExit:
-                    pass
+            ),
+        ):
+            try:
+                cli_import.main()
+            except SystemExit:
+                pass
 
         # DRAFT файл должен быть создан если находки были извлечены
         draft_files = list(drafts.glob("DRAFT-*.md"))
@@ -237,12 +240,11 @@ class TestCLIAgentsDirectCall:
         from wiki_core.cli import agents as cli_agents
 
         captured = StringIO()
-        with patch("sys.stdout", captured):
-            with patch.object(os.sys, "argv", ["wiki-agents", "list", "--json"]):
-                try:
-                    cli_agents.main()
-                except SystemExit:
-                    pass
+        with patch("sys.stdout", captured), patch.object(os.sys, "argv", ["wiki-agents", "list", "--json"]):
+            try:
+                cli_agents.main()
+            except SystemExit:
+                pass
 
         output = captured.getvalue().strip()
         if output:  # Если был вывод — он должен быть валидным JSON
