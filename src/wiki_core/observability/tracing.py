@@ -3,13 +3,14 @@
 Provides contextual span-like tracking for debugging and performance analysis.
 Zero-allocation hot path when no observers attached.
 """
+
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from typing import Iterator
 
 _current_trace: ContextVar[TraceContext | None] = ContextVar("wiki_trace", default=None)
 
@@ -17,6 +18,7 @@ _current_trace: ContextVar[TraceContext | None] = ContextVar("wiki_trace", defau
 @dataclass
 class TraceContext:
     """Active trace spanning multiple operations."""
+
     operation: str
     start_time: float = field(default_factory=time.perf_counter)
     children: list[TraceContext] = field(default_factory=list)

@@ -1,5 +1,13 @@
 """Observability: structured logging context, operation tracing, and health signals."""
-from .tracing import TraceContext, trace_operation, get_current_trace
-from .signals import HealthSignal, emit_signal, SignalType
 
-__all__ = ["TraceContext", "trace_operation", "get_current_trace", "HealthSignal", "emit_signal", "SignalType"]
+from .signals import HealthSignal, SignalType, emit_signal
+from .tracing import TraceContext, get_current_trace, trace_operation
+
+__all__ = [
+    "HealthSignal",
+    "SignalType",
+    "TraceContext",
+    "emit_signal",
+    "get_current_trace",
+    "trace_operation",
+]

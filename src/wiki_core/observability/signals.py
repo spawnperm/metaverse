@@ -1,4 +1,5 @@
 """Health signals emitted at key lifecycle points for monitoring integration."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -29,8 +30,8 @@ def emit_signal(signal: HealthSignal) -> None:
     for listener in _listeners:
         try:
             listener(signal)
-        except Exception:
-            pass  # Signals must not crash host
+        except Exception:  # noqa: S110, BLE001 — signals must never crash host listeners
+            pass
 
 
 def register_listener(callback) -> None:

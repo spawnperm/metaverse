@@ -1,5 +1,13 @@
 """Тесты модуля observability."""
-from wiki_core.observability import TraceContext, trace_operation, get_current_trace, emit_signal, HealthSignal, SignalType
+
+from wiki_core.observability import (
+    HealthSignal,
+    SignalType,
+    TraceContext,
+    emit_signal,
+    get_current_trace,
+    trace_operation,
+)
 
 
 def test_trace_context_creation():
@@ -9,11 +17,10 @@ def test_trace_context_creation():
 
 
 def test_nested_traces():
-    with trace_operation("parent") as parent:
-        with trace_operation("child") as child:
-            assert child.operation == "child"
-            assert len(parent.children) == 1
-            assert parent.children[0] is child
+    with trace_operation("parent") as parent, trace_operation("child") as child:
+        assert child.operation == "child"
+        assert len(parent.children) == 1
+        assert parent.children[0] is child
 
 
 def test_get_current_trace_none_outside_scope():
@@ -26,15 +33,22 @@ def test_signal_emission_does_not_crash():
 
 
 def test_multiple_listeners_order():
-    from wiki_core.observability.signals import register_listener, _listeners
+    from wiki_core.observability.signals import _listeners, register_listener
+
     calls = []
-    def l1(s): calls.append(("l1", s.type))
-    def l2(s): calls.append(("l2", s.type))
-    
+
+    def l1(s):
+        calls.append(("l1", s.type))
+
+    def l2(s):
+        calls.append(("l2", s.type))
+
     old = _listeners.copy()
     try:
-        register_listener(l1); register_listener(l2)
+        register_listener(l1)
+        register_listener(l2)
         emit_signal(HealthSignal(type=SignalType.INDEX_BUILT, timestamp=0.0, payload={}))
         assert calls == [("l1", SignalType.INDEX_BUILT), ("l2", SignalType.INDEX_BUILT)]
     finally:
-        _listeners.clear(); _listeners.extend(old)
+        _listeners.clear()
+        _listeners.extend(old)
