@@ -53,7 +53,7 @@ def trace_operation(name: str, **metadata: object) -> Iterator[TraceContext]:
     parent = _current_trace.get()
     ctx = parent.child(name) if parent else TraceContext(operation=name)
     # Sanitize metadata to prevent accidental secret leakage into traces/logs
-    safe_metadata = {}
+    safe_metadata: dict[str, object] = {}
     for k, v in metadata.items():
         sv = str(v)
         low_k = k.lower()
