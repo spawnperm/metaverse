@@ -75,3 +75,21 @@ def test_spec_reflects_current_json_flags():
         assert cmd_name in commands, f"{cmd_name} отсутствует в spec"
         arg_names = {a["name"] for a in commands[cmd_name].get("args", [])}
         assert "--json" in arg_names, f"{cmd_name} должен иметь --json в spec но не имеет"
+
+
+def test_spec_validates_against_formal_schema():
+    """OpenAPI spec проходит формальную JSON Schema validation."""
+    import json as _json
+
+    from jsonschema import validate
+
+    schema_path = ROOT / "schemas" / "openapi-cli.schema.json"
+    spec_path = ROOT / "docs" / "openapi-cli.json"
+
+    assert schema_path.exists(), f"Schema missing: {schema_path}"
+    assert spec_path.exists(), f"Spec missing: {spec_path}"
+
+    schema = _json.loads(schema_path.read_text())
+    spec = _json.loads(spec_path.read_text())
+
+    validate(spec, schema)  # Raises ValidationError if invalid

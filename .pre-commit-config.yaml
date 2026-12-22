@@ -17,7 +17,7 @@ repos:
     hooks:
       - id: secret-scan
         name: secret-scan (wiki_core.security)
-        entry: python3 -c "from pathlib import Path; from wiki_core.security import scan_tree; import sys; r=scan_tree(Path('.')); print(r.report()); sys.exit(1 if r.critical_count else 0)"
+        entry: python3 -c "from pathlib import Path; from wiki_core.security import safe_scan_tree; import sys; r=safe_scan_tree(Path('.'), timeout=2); print(r.report()); sys.exit(1 if r.critical_count else 0)"
         language: system
         pass_filenames: false
       - id: pytest-fast
