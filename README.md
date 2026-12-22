@@ -1,5 +1,22 @@
 # Metaverse — общая экосистема агентов Unsloth Studio
 
+## 🤖 Каталог автономных агентов
+
+Полный реестр всех агентов экосистемы с целями, архитектурами и ссылками на repos:
+**[docs/agents-catalog.md](docs/agents-catalog.md)**
+
+| Агент |Focus | Repo |
+|-------|------|------|
+| Assistant Reference | Template для новых агентов | [agent-assistant-reference](https://github.com/spawnperm/agent-assistant-reference) |
+| DeepSeek Harness (dsh) | CI/CD batch automation | [agent-dsh-deepseek-harness](https://github.com/spawnperm/agent-dsh-deepseek-harness) |
+| Pi Coding Agent | Interactive dev workflow | [agent-pi-coding](https://github.com/spawnperm/agent-pi-coding) |
+| OpenCode | Multi-model comparison | [agent-opencode](https://github.com/spawnperm/agent-opencode) |
+| Hermes (Nous) | Long-term memory projects | [agent-hermes-nous](https://github.com/spawnperm/agent-hermes-nous) |
+
+Каждый агент имеет independent repo но shared knowledge base (`~/UnslothWiki/`) и configuration patterns.
+
+
+
 Навыки, инструменты, база знаний (LLM-Wiki) и документация для агентных систем.
 Общая для всех проектов студии; живёт вне проектных песочниц.
 
