@@ -13,6 +13,7 @@ from .colors import c as _c
 
 def main() -> int:
     from wiki_core.schemas import SearchQuery
+
     parser = argparse.ArgumentParser(prog="wiki-search", description="BM25-поиск по wiki")
     parser.add_argument("query", help="поисковый запрос")
     parser.add_argument("--top", type=int, default=5, help="максимум результатов (default: 5)")
@@ -21,8 +22,8 @@ def main() -> int:
     args = parser.parse_args()
     # Валидация контракта через pydantic-схему (итерация B: API consistency)
     try:
-        q = SearchQuery(query=args.query, top_k=args.top)
-    except Exception as e:
+        SearchQuery(query=args.query, top_k=args.top)
+    except Exception as e:  # noqa: BLE001 — pydantic validation errors surface as user-facing CONTRACT ERROR
         print(f"CONTRACT ERROR: {e}")
         return 2
 
