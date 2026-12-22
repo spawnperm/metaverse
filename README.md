@@ -14,7 +14,8 @@ metaverse/
 │   ├── external-agents-cli/         # запуск dsh/pi/opencode/hermes
 │   ├── knowledge-base/              # работа с LLM-Wiki (читать до/писать после)
 │   ├── github-api-commits/          # коммиты через GitHub REST API (без git-транспорта)
-│   └── repo-hygiene/                # сканер секретов + линт SKILL.md/wiki
+│   ├── repo-hygiene/                # сканер секретов + линт SKILL.md/wiki
+│   └── assistant-capabilities/      # навыки/инструменты/правила облачного ассистента
 ├── wiki/            # эволюционная база знаний (LLM-Wiki)
 │   ├── INDEX.md               # протокол ведения + RAG-протокол
 │   ├── playbook/              # способы поиска, выбор栈, каталог MCP
@@ -24,7 +25,7 @@ metaverse/
 │   ├── build_index.py         # BM25-индексатор wiki
 │   ├── import_sessions.py     # автоимпорт находок из сессий агентов
 │   └── retro.py               # еженедельная ретроспектива качества записей
-├── tools/           # скрипты wiki (копии для быстрого доступа)
+├── tools/           # скрипты wiki + референсный агент assistant_agent
 ├── configs/         # конфиги агентов (БЕЗ секретов; ключи через env)
 │   ├── opencode.json          # OpenCode → RouterAI
 │   ├── pi-models.json         # Pi coding agent → RouterAI
