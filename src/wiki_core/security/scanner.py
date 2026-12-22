@@ -107,7 +107,23 @@ class SecretScanner:
             return hits
         # Fast pre-filter: skip lines without any secret-like prefix chars
         # Secrets always contain at least one of these substrings
-        _PREFIX_HINTS = ("sk-", "ghp_", "ghs_", "akia", "aiza", "xox", "eyj", "-----begin", "://", "api_key", "apikey", "token", "rk_live", "sk_live", "discord")
+        _PREFIX_HINTS = (
+            "sk-",
+            "ghp_",
+            "ghs_",
+            "akia",
+            "aiza",
+            "xox",
+            "eyj",
+            "-----begin",
+            "://",
+            "api_key",
+            "apikey",
+            "token",
+            "rk_live",
+            "sk_live",
+            "discord",
+        )
         for i, line in enumerate(lines, 1):
             stripped = line.strip()
             if len(stripped) < 8:

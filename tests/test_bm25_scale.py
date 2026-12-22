@@ -65,6 +65,7 @@ def test_secret_scan_under_30ms():
     """Perf gate: secret scan на всём репо должен быть < 30ms (после 2.5x оптимизации)."""
     import time
     from pathlib import Path
+
     from wiki_core.security import scan_tree
 
     root = Path(__file__).parent.parent
@@ -74,6 +75,8 @@ def test_secret_scan_under_30ms():
         result = scan_tree(root)
         times.append((time.perf_counter() - t0) * 1000)
     avg = sum(times) / len(times)
-    assert avg < 30, f"Secret scan слишком медленный: {avg:.1f} ms (порог 30ms, было 41.7 до оптимизации)"
+    assert avg < 30, (
+        f"Secret scan слишком медленный: {avg:.1f} ms (порог 30ms, было 41.7 до оптимизации)"
+    )
     # Детекция не должна пострадать от pre-filter оптимизации
     assert result.files_scanned > 100, f"Сканер просканировал только {result.files_scanned} файлов"
