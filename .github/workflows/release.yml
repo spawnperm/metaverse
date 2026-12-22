@@ -59,6 +59,18 @@ jobs:
         run: |
           docker build -t wiki-core:${{ github.ref_name }} .
           docker run --rm wiki-core:${{ github.ref_name }} python3 -c "from wiki_core import __version__; print('Image OK:', __version__)"
+      - name: Generate SBOM (CycloneDX) for dependency transparency
+        run: |
+          pip install cyclonedx-bom
+          python3 -m cyclonedx_py --output-file sbom.cdx.json --format JSON --merge-yml . ||             echo "::warning::SBOM generation failed; continuing release without it"
+          [ -f sbom.cdx.json ] && echo "✅ SBOM generated: $(wc -c < sbom.cdx.json) bytes" || true
+      - name: Attach SBOM to release artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          if-no-files-found: ignore
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

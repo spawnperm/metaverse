@@ -159,6 +159,16 @@ jobs:
           validate(payload, schema)
           print(f'OK: {len(payload[\"agents\"])} agents validated against schema')
           "
+      - name: OpenAPI spec drift detection (regenerate + compare)
+        run: |
+          cp docs/openapi-cli.json /tmp/spec-committed.json
+          python3 scripts/generate_openapi_spec.py > /dev/null 2>&1 || { echo "::error::Spec generation failed"; exit 1; }
+          if ! diff -q /tmp/spec-committed.json docs/openapi-cli.json > /dev/null 2>&1; then
+            echo "::error::OpenAPI spec is STALE — regenerate with: python3 scripts/generate_openapi_spec.py"
+            diff /tmp/spec-committed.json docs/openapi-cli.json | head -30
+            exit 1
+          fi
+          echo "OK: OpenAPI spec matches live CLI introspection"
       - name: Config sync dry-run
         run: bash scripts/sync_agent_configs.sh --dry-run
 
