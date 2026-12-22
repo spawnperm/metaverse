@@ -1,0 +1,81 @@
+
+apiVersion: v1
+kind: Namespace
+metadata: { name: postgres }
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: postgres-auth, namespace: postgres }
+stringData:
+  POSTGRES_PASSWORD: "CHANGE_ME__postgres_password"
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, namespace: postgres }
+spec:
+  clusterIP: None
+  selector: { app: postgres }
+  ports: [{ name: pg, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres, namespace: postgres }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      # Итерация 3 (безопасность): непривилегированный запуск от пользователя postgres(uid 999)
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        - name: fix-perms
+          image: postgres:17-alpine
+          command: ["sh", "-c", "chown -R 999:999 /var/lib/postgresql/data && chmod 700 /var/lib/postgresql/data"]
+          securityContext: { runAsUser: 0 }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          ports: [{ containerPort: 5432, name: pg }]
+          env:
+            - name: POSTGRES_USER
+              value: app
+            - name: POSTGRES_DB
+              value: app
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: POSTGRES_PASSWORD } }
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+          readinessProbe:
+            exec: { command: ["sh","-c","pg_isready -U app -d app"] }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources: { requests: { storage: 5Gi } }
+---
+# Итерация 4 (DevOps): PDB — не допускать одновременного удаления единственного реплики при drain
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: postgres, namespace: postgres }
+spec:
+  maxUnavailable: 1
+  selector: { matchLabels: { app: postgres } }

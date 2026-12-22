@@ -1,0 +1,31 @@
+# Локальный Forgejo: single-pod, SQLite, persistent volume
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: local-path
+
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: forgejo.localhost
+      paths:
+        - path: /
+          pathType: Prefix
+          port: http
+
+gitea:
+  admin:
+    username: forgejo_admin
+    password: '' # задан при установке; хранится в forgejo-admin-password.txt и secret forgejo-admin-secret
+    email: admin@forgejo.localhost
+    passwordMode: keepUpdated
+  config:
+    APP_NAME: 'Forgejo (local k8s)'
+    server:
+      SSH_PORT: 22
+      SSH_LISTEN_PORT: 2222
+    indexer:
+      REPO_INDEXER_ENABLED: true
+    service:
+      DISABLE_REGISTRATION: true

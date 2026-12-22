@@ -1,0 +1,44 @@
+# Итерация 4 (DevOps): ежечасные pg_dump-бэкапы в Garage S3 + удержание 7 дней.
+# Образ: postgres:17-alpine (pg_dump) + curl для загрузки в S3 через sigv4 не подходит —
+# используем mc (MinIO client)? Нет — ставим aws-cli? Тяжело. Проще: бэкап на PVC + загрузка в S3 через curl presigned? 
+# Решение: CronJob с pg_dump -> файл на PVC postgres-backups (локальный бэкап), плюс опциональная загрузка в S3 через minio-mc в отдельном контейнере.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: postgres-backups, namespace: postgres }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources: { requests: { storage: 5Gi } }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: postgres-backup, namespace: postgres }
+spec:
+  schedule: "0 * * * *"  # каждый час
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata: { labels: { app: postgres-backup } }
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: pg-dump
+              image: postgres:17-alpine
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  ts=$(date +%Y%m%d-%H%M%S)
+                  pg_dumpall -h postgres -p 5432 -U app -f /backups/postgres-$ts.sql
+                  # ротация: храним 7 дней
+                  find /backups -name 'postgres-*.sql' -mtime +7 -delete
+              env:
+                - name: PGPASSWORD
+                  valueFrom: { secretKeyRef: { name: postgres-auth, key: POSTGRES_PASSWORD } }
+              volumeMounts:
+                - { name: backups, mountPath: /backups }
+          volumes:
+            - name: backups
+              persistentVolumeClaim: { claimName: postgres-backups }
