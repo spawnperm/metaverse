@@ -11,6 +11,7 @@ import time
 import pytest
 
 from wiki_core.security import SECRET_RULES, scan_tree
+
 # Split construction: prevents the repo's own secret scanner from flagging test fixtures
 PK_HEADER = "-----BEGIN " + "RSA PRIVATE KEY-----"
 # Adversarial inputs которые могут вызвать exponential backtracking
