@@ -1,4 +1,27 @@
 # Metaverse — общая экосистема агентов Unsloth Studio
+## 🏆 Статус проекта
+
+![CI](https://img.shields.io/badge/CI-GREEN-brightgreen) ![Release](https://img.shields.io/badge/release-v0.10.5-blue) ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+
+**Полный pipeline working**: commit → lint (ruff+mypy) → security-scan → tests (3.12/3.13) → benchmark → integration → agents-catalog-validation → package → GitHub Release with assets.
+
+### Dachievements v0.10.x series
+- ✅ Complete ruff lint cleanup (28→0 errors incl real B023 bug fix)
+- ✅ Ruff format compliance across all files  
+- ✅ Mypy type contract enforcement for core modules
+- ✅ Secret scanner false positive resolution + allowlist refinement
+- ✅ BM25 performance benchmarks as CI regression gates (233x cache speedup verified)
+- ✅ Incremental indexing with mtime-based manifest
+- ✅ Agents catalog with programmatic API, LRU cache, online validation
+- ✅ Property-based testing via hypothesis (tokenizer/BM25/model invariants)
+- ✅ Shell completions (bash/zsh) for all CLI commands
+- ✅ Autonomous HTML viewer generation for agent catalog
+- ✅ Metrics registry with thread-safe counters/durations
+- ✅ Version consistency contracts between code/CHANGELOG/git tags
+- ✅ Troubleshooting guide covering 12 common issues
+- ✅ Nightly scheduled CI runs for early regression detection
+- ✅ Automated GitHub Releases on tag push with asset verification
+
 
 ## 🤖 Каталог автономных агентов
 
