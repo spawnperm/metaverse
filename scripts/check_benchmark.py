@@ -4,7 +4,8 @@
 import json
 import sys
 
-data = json.load(open("bench.json"))
+with open("bench.json") as f:
+    data = json.load(f)
 benchmarks = data.get("benchmarks", [])
 if not benchmarks:
     print("No benchmark results")
