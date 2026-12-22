@@ -133,6 +133,7 @@ try:
             """Issues list в retro JSON output содержит только floats (no NaN/Inf)."""
             for s in scores:
                 import math
+
                 assert not math.isnan(s), f"NaN found in scores: {scores}"
 except ImportError:
     pass  # hypothesis optional; skip gracefully if unavailable
