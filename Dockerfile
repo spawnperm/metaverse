@@ -1,6 +1,6 @@
 # wiki-core v0.12: multi-stage, pinned deps, non-root, healthcheck (итерация A: инфраструктура)
 # Stage 1: builder с dev-зависимостями для сборки
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /build
 
@@ -11,7 +11,7 @@ COPY tools/ tools/
 RUN pip install --no-cache-dir build && python -m build --wheel
 
 # Stage 2: runtime — минимальный образ только с prod-зависимостями
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 LABEL org.opencontainers.image.source="https://github.com/spawnperm/metaverse" \
       org.opencontainers.image.description="Evolutionary knowledge base core for agent ecosystems" \
